@@ -163,6 +163,7 @@ Rules change between editions, so check these against your book.</div></details>
     <div class="rl" id="rf-list"></div>
     <div class="ftbtns" id="rf-btns"></div>
     <dialog class="dlg" id="rf-d" onclick="if(event.target===this)rfClose()" oncancel="event.preventDefault();rfClose()"><div class="dh"><h3 id="rf-t"></h3><button class="btn" onclick="rfClose()">Close</button></div><div class="db" id="rf-b"></div></dialog>
+    <dialog class="dlg" id="rf-o" onclick="if(event.target===this)this.close()"><div class="dh"><h3>Online copy</h3><button class="btn" onclick="this.closest('dialog').close()">Close</button></div><div class="db" id="rf-ob"></div></dialog>
   </div>
   <div id="wg-books" hidden>
     <div class="card" style="margin-top:14px">
@@ -803,9 +804,28 @@ async function rfLoad() {   // fetched again only when the server's copy changed
   const miss = u.filter(rfMiss).length, no = rf.all.rule.filter(x => x.sim === 'no').length;
   $('rf-top').innerHTML = u.length + ' units, ' + w.length + ' weapon profiles, ' + rf.all.rule.length + ' rules.' + (miss ? ' ' + miss + ' units still miss a number the scan lost.' : '') + (R.game.dice === 'hh' ? ' ' + no + ' rules are not simulated.' : '') + (R.errata.applied ? ' ' + R.errata.applied + ' errata changes are worked in' + (R.errata.check ? ', ' + R.errata.check + ' need a look' : '') + '.' : '') +
     (R.lost.length ? '<div class="note warn">These corrections of yours no longer match anything in the books: ' + wgE(R.lost.map(x => x.name).join(', ')) + '</div>' : '');
-  $('rf-btns').innerHTML = window.RULES_ONLINE ? '' : (R.game.dice === 'hh' ? '<button class="btn" onclick="rfNewWeapon()">Add a weapon</button>' : '') + '<a class="btn" style="text-decoration:none" href="/api/reference/' + gid + '/file" download>Download the reference file</a>';
+  $('rf-btns').innerHTML = window.RULES_ONLINE ? '' : (R.game.dice === 'hh' ? '<button class="btn" onclick="rfNewWeapon()">Add a weapon</button>' : '') + '<a class="btn" style="text-decoration:none" href="/api/reference/' + gid + '/file" download>Download the reference file</a><button class="btn primary" onclick="rfOnline()">Online copy</button>';
   if (window.rulesRefTools) window.rulesRefTools($('rf-btns'));
   rfKind();
+}
+// ---- the online copy: a locked file on GitHub that only opens with the key in the link
+async function rfOnline() { $('rf-ob').innerHTML = '<div class="ftmsg">Asking the server...</div>'; if (!$('rf-o').open) $('rf-o').showModal(); rfShare('GET', ''); }
+async function rfShare(how, act) {
+  clearTimeout(rf.ot);
+  const r = await api('/api/online' + act, how === 'POST' ? {method: 'POST', body: '{}'} : {}).catch(() => null), d = r ? await r.json().catch(() => ({})) : {}, b = $('rf-ob');
+  if (!r || !r.ok) { b.innerHTML = '<div class="note warn">' + wgE(d.error || 'The server did not answer.') + '</div><div class="ftbtns"><button class="btn" onclick="rfOnline()">Try again</button></div>'; return; }
+  rf.on = d; const key = '<div class="rsec"><b>' + (d.sent ? 'The server\'s GitHub key' : 'First time only: let this server upload') + '</b><p>1. Copy this key. It is the public half, so it is safe to share.</p><textarea id="rf-pub" readonly rows="4" style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);font:14px/1.4 ui-monospace,monospace;resize:none">' + wgE(d.pub) + '</textarea><div class="ftbtns"><button class="btn" onclick="rfCopy(this,rf.on.pub)">Copy the key</button><a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="' + wgE(d.add) + '">Open GitHub to add it</a></div><p>2. On GitHub, paste it under "Key", tick <b style="font-weight:600">Allow write access</b> and save.</p>' + (d.sent ? '' : '<p>3. Come back here and tap Upload now.</p>') + '</div>';
+  b.innerHTML = '<div class="ftmsg" style="margin:0">Sends your units, weapons, rules and saved loadouts to your online simulator. GitHub is public, so the file is locked first. It opens only with the link from this page.</div>' +
+    (d.busy ? '<div class="pbar" style="margin-top:14px"><i style="width:' + Math.round((d.step - .5) / d.steps * 100) + '%"></i></div><div class="ftmsg">Step ' + d.step + ' of ' + d.steps + ': ' + wgE(d.doing) + '</div>' : '') + (d.error && !d.busy ? '<div class="note warn">Not uploaded: ' + wgE(d.error) + '.</div>' : '') +
+    (d.sent ? '<div class="rsec"><b>' + (d.stale ? 'Something changed since the last upload' : 'The online copy is up to date') + '</b><p>Last sent ' + new Date(d.sent * 1000).toLocaleString() + '. Changes show up online within about 5 minutes.</p></div>' : '') +
+    (d.sent ? '' : d.before && !d.error ? '<div class="note">There is a new key. Tap Upload now, then open the new link on your devices.</div>' : key) + '<div class="ftbtns"><button class="btn primary" onclick="rfShare(\'POST\',\'/upload\')"' + (d.busy ? ' disabled' : '') + '>Upload now</button></div>' +
+    (d.link ? '<div class="rsec"><b>Use it on a device</b><p>Open this link once on each device. It then loads your units by itself and picks up new uploads. Anyone with the link can see your units, so only share it with people you trust.</p><div class="ftbtns"><a class="btn primary" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="' + wgE(d.link) + '">Open on this device</a><button class="btn" onclick="rfCopy(this,rf.on.link)">Copy the link</button></div></div>' +
+      '<details style="margin-top:18px"><summary style="cursor:pointer">More</summary>' + key + '<div class="rsec"><b>Stop old links from working</b><p>This makes a new key. Upload again afterwards, then open the new link on your devices. Devices that already loaded your units keep what they have.</p><button class="btn" onclick="if(confirm(\'Make a new key? Old links stop getting updates.\'))rfShare(\'POST\',\'/newkey\')">Make a new key</button></div></details>' : '');
+  if (d.busy && $('rf-o').open) rf.ot = setTimeout(() => rfShare('GET', ''), 1000);
+}
+function rfCopy(b, t) {   // the clipboard API is missing on plain http pages
+  const e = document.createElement('textarea'); e.value = t; e.style.cssText = 'position:fixed;top:0;opacity:0'; b.parentNode.append(e); e.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) {} e.remove();
+  const was = b.textContent; b.textContent = ok ? 'Copied' : 'Could not copy'; setTimeout(() => { b.textContent = was; }, 2000);
 }
 const rfMiss = x => (x.types || []).some(t => (t.lost || []).length) || (x.unsure || []).length > 0;
 function rfKind() {
