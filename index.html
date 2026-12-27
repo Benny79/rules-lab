@@ -86,7 +86,7 @@
   .dock{padding:12px;background:var(--card);display:flex;flex-wrap:wrap;gap:8px}.dock .seg{flex:1 0 100%}#wg-go{flex:1}#tb-p{flex:0 0 104px;text-align:center}.tk i.f{animation:fall .7s}@keyframes fall{from{background:var(--now);transform:scale(1.25)}to{background:transparent;transform:none}}.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:4px}.seg .btn{text-align:center;padding:0}.seg .btn[aria-pressed=true]{background:var(--now)!important;color:#fff;border-color:#b99bd6}.res .tkc .l{white-space:normal}
   .dock .btn.big{min-height:54px;font:700 22px/1 var(--h)}
   .dlg{border:1px solid var(--line);padding:0;width:100%;max-width:620px;max-height:88dvh;margin:auto auto 0;border-radius:14px 14px 0 0;background:var(--bg);color:var(--text);overflow:hidden}.dlg[open]{display:flex;flex-direction:column}.dlg::backdrop{background:#0009}
-  .dh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}.dh h3{font-size:27px;margin:0}.db{overflow-y:auto;overscroll-behavior:contain;padding:14px}.db .card{margin:0;border:0;padding:0;background:none}.db .tkttl{display:none}.db .opts{margin:0}
+  .dh{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}.dh h3{font-size:27px;margin:0}.db{overflow-y:auto;overscroll-behavior:contain;padding:14px}.db .card{margin:0;border:0;padding:0;background:none}.db .tkttl{display:none}.db .opts{margin:0}
   .db select,.db input:not([type=checkbox]){font-size:16px;min-height:44px}
   .score{display:flex;justify-content:space-between;align-items:end;gap:10px}.score>div{font-size:15px;min-width:0}.score b{display:block;font-size:58px;line-height:.95}.score .m{text-align:center}.score .m b{font-size:34px;color:var(--dim)}.score>div:last-child{text-align:right}
   .odds{display:flex;gap:2px;height:14px;margin:10px 0 0}.odds i{min-width:2px}.ca{color:var(--a)}.cb{color:var(--b)}
@@ -162,9 +162,9 @@ Rules change between editions, so check these against your book.</div></details>
       <select id="rf-show" aria-label="Which ones" onchange="rfMore=60;rfList()"></select><select id="rf-book" aria-label="Book" onchange="rfMore=60;rfList()"></select></div>
     <div class="rl" id="rf-list"></div>
     <div class="ftbtns" id="rf-btns"></div>
-    <dialog class="dlg" id="rf-d" onclick="if(event.target===this)rfClose()" oncancel="event.preventDefault();rfClose()"><div class="dh"><h3 id="rf-t"></h3><button class="btn" onclick="rfClose()">Close</button></div><div class="db" id="rf-b"></div></dialog>
     <dialog class="dlg" id="rf-o" onclick="if(event.target===this)this.close()"><div class="dh"><h3>Online copy</h3><button class="btn" onclick="this.closest('dialog').close()">Close</button></div><div class="db" id="rf-ob"></div></dialog>
   </div>
+  <dialog class="dlg" id="rf-d" onclick="if(event.target===this)rfClose()" oncancel="event.preventDefault();rfClose()"><div class="dh"><h3 id="rf-t"></h3><button class="btn" id="rf-back" onclick="rfBack()" hidden style="margin-left:auto">Back</button><button class="btn" onclick="rfClose()">Close</button></div><div class="db" id="rf-b"></div></dialog>
   <div id="wg-books" hidden>
     <div class="card" style="margin-top:14px">
       <b id="wg-addt">Add a rulebook</b>
@@ -368,7 +368,7 @@ function hhUnit(s) {
     h += '<div class="it" style="margin-top:12px">What they carry</div>' + c.groups.map(g => '<div class="ftmsg">' + g.n + ' x ' + wgE(g.type) + ': ' + (wgE(g.items.join(', ')) || 'nothing') + '</div>').join('');
     if (c.left_out.length) h += '<details class="ftmsg" style="margin-top:8px"><summary style="cursor:pointer">' + c.left_out.length + ' option' + (c.left_out.length > 1 ? 's' : '') + ' on this page the simulator can\'t apply</summary>' + c.left_out.map(x => '<div style="margin-top:6px">' + wgE(x) + '</div>').join('') + '</details>';
     if (c.log.length || c.check.length) h += '<details class="ftmsg" style="margin-top:8px"><summary style="cursor:pointer">' + (c.log.length ? c.log.length + (c.log.length > 1 ? ' changes' : ' change') + ' from what the book prints' : '') + (c.log.length && c.check.length ? ', ' : '') + (c.check.length ? 'errata that is not worked in' : '') + '</summary>' + c.log.map(l => '<div style="margin-top:6px">' + wgE(l.field) + (/\n/.test('' + l.was + l.now) ? ' changed' : ': ' + (wgE(l.was) || 'nothing') + ' &rarr; ' + wgE(l.now)) + ' (' + (l.by === 'you' ? 'you' : 'errata') + ')</div>').join('') + c.check.map(f => '<div style="margin-top:6px"><b>' + wgE(f.title) + '</b> ' + wgE(f.text) + '</div>').join('') + '</details>';
-    if (c.uid) h += '<div class="ftbtns"><button class="btn" onclick="rfGoto(wg.cards[' + q + '].uid)">Open in the reference</button></div>';
+    if (c.uid) h += '<div class="ftbtns"><button class="btn" onclick="rfPeek(this,wg.cards[' + q + '].uid)">Open in the reference</button></div>';
     h += '<div class="row"><label>In a fight<select onchange="wg[' + q + '].plan=this.value;wgAuto()"><option value="charge">Charge</option><option value="shoot"' + (u.plan === 'shoot' ? ' selected' : '') + '>Shoot</option></select></label></div>' +
       '<div class="ftbtns"><button class="btn" onclick="hhSave(' + q + ')">Save unit</button>' + (u.id ? '<button class="btn" onclick="wgDelUnit(' + q + ')">Delete saved</button>' : '') + '</div>';
   }
@@ -784,7 +784,7 @@ const RF_SIM = {yes: ['Simulated', 'up'], yours: ['Simulated your way', 'up'], q
 const RF_W = {ranged: ['R', 'FP', 'RS', 'AP', 'D'], melee: ['IM', 'AM', 'SM', 'AP', 'D']}, RF_WN = {R: 'Range', FP: 'Firepower', RS: 'Strength', AP: 'AP', D: 'Damage', IM: 'Initiative', AM: 'Attacks', SM: 'Strength'};
 const RF_WHEN = {always: 'Always', charge: 'The turn it charges', melee: 'In melee', shoot: 'When shooting', still: 'Shooting, not moved'};
 const RF_ON = {A: 'Attacks', S: 'Strength', AP: 'AP', D: 'Damage', WS: 'Weapon Skill', BS: 'Ballistic Skill', I: 'Initiative', M: 'Movement', T: 'Toughness', W: 'Wounds', Sv: 'Armour save', INV: 'Invulnerable save', FNP: 'Feel No Pain'};
-const rfNice = t => t === t.toUpperCase() ? t.toLowerCase().replace(/(^|[\s\-(])([a-z])/g, (m, a, b) => a + b.toUpperCase()) : t;
+const rfNice = t => t === t.toUpperCase() ? t.toLowerCase().replace(/(^|[\s\-(])([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(/ (Of|The|And|In|With|To) (?=\S)/g, x => x.toLowerCase()) : t;
 const rfBook = id => id === 'yours' ? 'Added by you' : (rf.names || {})[id] || '';
 async function rfLoad() {   // fetched again only when the server's copy changed
   const gid = wg.gid, now = ((wg.state || {}).refs || {})[gid];
@@ -852,8 +852,15 @@ function rfList() {
 }
 function rfOpen(x, edit) { rf.open = x; rf.k = x.types ? 'unit' : x.kind ? 'weapon' : 'rule'; rf.edit = !!edit; rfDraw(); if (!$('rf-d').open) $('rf-d').showModal(); $('rf-b').scrollTop = 0; }
 function rfFind(id, k) { return rf.all.unit && (k === 'unit' ? rf.all.unit : k === 'weapon' ? rf.all.weapon : rf.all.rule.concat(rf.all.trait)).find(x => x.id === id); }
-function rfClose() { if (rf.edit && rfDirty() && !confirm('Close without saving your changes?')) return; $('rf-d').close(); rf.open = null; }
-async function rfGoto(id) { document.querySelectorAll('dialog[open]').forEach(d => d.close()); wgView('ref'); await wgLoad(); await rfLoad(); const x = rfFind(id, 'unit'); if (x) rfOpen(x); }
+function rfClose() { if (rf.edit && rfDirty() && !confirm('Close without saving your changes?')) return; $('rf-d').close(); rf.open = null; rf.trail = []; }
+async function rfPeek(b, id) {   // the reference entry as a popup over the unit card; closing it leaves the card as it was
+  const was = b.textContent; b.disabled = true; b.textContent = 'Opening...';
+  await rfLoad().catch(() => {}); b.disabled = false; b.textContent = was;
+  const x = rfFind(id, 'unit'); if (x) rfOpen(x); else { b.textContent = 'Not found. Reload the page'; }
+}
+rf.trail = [];      // entries passed on the way, for Back
+function rfInto(x) { rf.trail.push([rf.k, rf.open.id]); rfOpen(x); }
+function rfBack() { const t = rf.trail.pop(), x = t && rfFind(t[1], t[0]); if (x) rfOpen(x); }
 const rfSec = (t, h) => h ? '<div class="rsec"><b>' + t + '</b>' + h + '</div>' : '';
 const rfP = t => '<p>' + wgE(t) + '</p>';
 const rfPage = (bid, p) => window.RULES_ONLINE || bid === 'yours' || !p ? '' : '<button class="btn" onclick="rfPrinted(this,\'' + wgE(bid) + '\',' + (+p) + ')">Show page ' + (+p) + '</button>';
@@ -866,7 +873,7 @@ function rfLog(x) {
     rfSec('Errata to work in by hand', (x.check || []).map(c => '<p><b style="font-weight:600">' + wgE(c.title) + '</b> <small>(page ' + (+c.page) + ' of the errata)</small><br>' + wgE(c.text) + '</p>').join(''));
 }
 function rfDraw() {
-  const x = rf.open, k = rf.k; $('rf-t').textContent = rf.edit === 'new' ? 'New weapon' : x.nm;
+  const x = rf.open, k = rf.k; $('rf-t').textContent = rf.edit === 'new' ? 'New weapon' : x.nm; $('rf-back').hidden = rf.edit || !rf.trail.length;
   let h = '';
   if (rf.edit) h = rfForm(x);
   else {
@@ -898,7 +905,7 @@ function rfDraw() {
   $('rf-b').innerHTML = h;
 }
 const rfKey = t => t.replace(/^l(?=[mn][a-z])/, 'I').replace(/\s*\(.*$|\s+\d\+?\)?$/, '').toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-function rfLinks(l) { return '<div class="ftbtns" style="margin-top:4px">' + l.map(r => { const i = rf.all.rule.findIndex(x => x.id === rfKey(r)); return i < 0 ? '<span class="pill">' + wgE(r) + '</span>' : '<button class="btn" onclick="rfOpen(rf.all.rule[' + i + '])">' + wgE(r) + '</button>'; }).join('') + '</div>'; }
+function rfLinks(l) { return '<div class="ftbtns" style="margin-top:4px">' + l.map(r => { const i = rf.all.rule.findIndex(x => x.id === rfKey(r)); return i < 0 ? '<span class="pill">' + wgE(r) + '</span>' : '<button class="btn" onclick="rfInto(rf.all.rule[' + i + '])">' + wgE(r) + '</button>'; }).join('') + '</div>'; }
 const rfGear = g => { const n = {2: 'Two ', 3: 'Three ', 4: 'Four '}[g.count] || ''; return (n && !g.name.toLowerCase().startsWith(n.trim().toLowerCase()) ? n : '') + g.name + (g.who.length ? ' (' + g.who.join(', ') + ' only)' : ''); };
 function rfForm(x) {
   const inp = (f, l, v) => '<label>' + l + '<input data-f="' + wgE(f) + '" data-was="' + wgE(v) + '" value="' + wgE(v) + '" autocomplete="off"></label>';
