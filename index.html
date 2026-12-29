@@ -102,7 +102,19 @@
   .rst{overflow-x:auto}.rst table{border-collapse:collapse;font-size:14.5px;width:100%}.rst th,.rst td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center}.rst th:first-child,.rst td:first-child{text-align:left}.rst .no{color:var(--amber);font-weight:700}
   .rf label{display:block;font-size:13.5px;color:var(--dim);margin-top:12px}.rf textarea,.rf .wide{display:block;width:100%;margin-top:4px;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:16px;resize:vertical}.rcell{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}.rcell label{margin-top:6px}.rcell input,.rcell select{display:block;width:100%;margin-top:3px;padding:8px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit}
   .rfx{display:grid;grid-template-columns:1.5fr 1.3fr 70px auto;gap:6px;align-items:center;margin-top:8px}.rfx select,.rfx input{min-width:0;width:100%;padding:8px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit}@media(max-width:480px){.rfx{grid-template-columns:1fr 1fr}}
+  .bfg{display:grid;grid-template-columns:minmax(0,1fr);gap:0 40px}@media(min-width:900px){.bfg{grid-template-columns:minmax(0,480px) minmax(0,1fr)}.bfg>div:last-child>.res:first-child h2{margin-top:0}}
+  .bfs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin-bottom:10px}.bfs span{color:var(--dim);font-size:14px}.bfs select,.bfp select{width:100%;min-width:0;min-height:44px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);font:inherit;font-size:16px;font-weight:600}.bfs #bf-size{grid-column:1/-1;color:var(--text)}.bfp select{color:var(--text)}
+  .bfsc{display:flex;justify-content:space-between;align-items:baseline;font:700 19px/1.1 var(--h);margin:0 0 6px;gap:8px}.bfsc b{font-size:34px}.bfsc span:nth-child(2){color:var(--dim);font-size:17px}
+  .bfb{position:relative;width:100%;aspect-ratio:36/48;background:#231a2e;border:1px solid var(--line);border-radius:6px;overflow:hidden;user-select:none;-webkit-user-select:none;container-type:inline-size}.bfb svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .bft{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #0f0a16;box-shadow:0 0 0 1px currentColor;background:var(--a);padding:0;font:700 17px/1 var(--h);color:#1b1424;display:grid;place-items:center;transition:left .35s,top .35s,width .35s,height .35s;-webkit-tap-highlight-color:transparent;cursor:default}
+  .bft.t1{background:var(--b)}.bft::after{content:"";position:absolute;inset:-9px;border-radius:50%}.bft small{position:absolute;top:calc(100% + 1px);left:50%;transform:translateX(-50%);white-space:nowrap;font:600 11px/1.15 system-ui,sans-serif;color:var(--text);text-shadow:0 0 3px #1b1424,0 0 3px #1b1424,0 0 3px #1b1424;pointer-events:none}.bft.up small{top:auto;bottom:calc(100% + 1px)}.bft.le small{left:0;transform:none}.bft.ri small{left:auto;right:0;transform:none}.bft small i{color:var(--amber);font-style:normal}
+  .bft.now{z-index:3;box-shadow:0 0 0 3px var(--text)}.bft.can{touch-action:none;cursor:grab}.bft.done{opacity:.75}.bft.drag{transition:none;cursor:grabbing;z-index:4}.bft.aim{box-shadow:0 0 0 4px var(--red)}.bft.may{box-shadow:0 0 0 2px var(--red);cursor:pointer}
+  .bfcap{min-height:46px;padding:9px 2px 4px;font-size:16px;line-height:1.35}.bfcap small{display:block;color:var(--dim);font-size:14px}
+  .bfr{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bfr .btn{flex:1 1 auto;min-height:46px;font-size:15px;font-weight:600}.bfr input[type=range]{flex:1 0 100%;accent-color:#9d8bb0;min-height:30px;margin:0}.bfr label{flex:1 0 100%;display:flex;gap:9px;align-items:center;min-height:36px;font-size:15px}.bfr input[type=checkbox]{width:20px;height:20px;accent-color:#9d8bb0}
+  .bfp .dmg{font-size:15.5px}.bfp p{margin:4px 0 8px;font-size:15px}.bfi{border-bottom:1px solid var(--line)}.bfi summary{min-height:46px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:16.5px;cursor:pointer;list-style:none}.bfi summary::-webkit-details-marker{display:none}.bfi summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--dim)}.bfi[open] summary::after{content:"\2212"}
+  .bfx{padding:10px 0 14px;border-top:1px solid #3a2d48}.bfx b{font-size:15.5px}.bfx p{margin:3px 0 8px;color:var(--dim);font-size:14.5px}.bfx .bt{display:flex;flex-wrap:wrap;gap:8px}.bfx .btn{min-height:42px;font-size:14.5px}
   @media(max-width:440px){.tab{padding:8px 6px 9px;font-size:14.5px}h1{font-size:23px!important}}
+  @media(max-width:335px){nav .tab{font-size:12.5px!important}}
   @media(max-width:370px){.tab{padding-left:4px;padding-right:4px;font-size:13.5px}.tag .btn{padding-left:9px;padding-right:9px}}
   @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
   #wg-v-books,#wg-books,#wg-gbar .btn{display:none!important}
@@ -110,7 +122,7 @@
 </head>
 <body>
 <div class="top"><div class="in"><h1>Rules Lab</h1>
-<nav><button class="tab" id="wg-v-sim" onclick="wgView('sim')">Simulator</button><button class="tab" id="wg-v-ref" onclick="wgView('ref')">Reference</button><button class="tab" id="wg-v-books" onclick="wgView('books')">Rulebooks</button></nav></div></div>
+<nav><button class="tab" id="wg-v-sim" onclick="wgView('sim')">Simulator</button><button class="tab" id="wg-v-bf" onclick="wgView('bf')" hidden>Battlefield</button><button class="tab" id="wg-v-ref" onclick="wgView('ref')">Reference</button><button class="tab" id="wg-v-books" onclick="wgView('books')">Rulebooks</button></nav></div></div>
 <main>
   <div id="on-bar"></div>
   <div class="gbar" id="wg-gbar"><select id="wg-gsel" aria-label="Game system" onchange="wgGame(this.value)"></select><button class="btn" onclick="wgGForm('add')">Add game</button><button class="btn" id="wg-gedit" onclick="wgGForm('edit')">Edit</button></div>
@@ -154,6 +166,25 @@ Hit/wound/save: Sustained Hits 1, Lethal Hits, Devastating Wounds, Twin-linked, 
 Anti applies to whatever target you pick, so only add it when the target fits.
 Quality/Defense: Blast(3), Deadly(3), Rending, Reliable, Reroll hits, +1 to hit.
 Rules change between editions, so check these against your book.</div></details>
+  </div>
+  <div id="wg-bf" hidden>
+    <div class="note" id="bf-none" hidden></div>
+    <div id="bf-all" class="bfg" hidden>
+      <div>
+        <div class="bfs"><select id="bf-a" class="ca" aria-label="Army at the bottom" onchange="bfPick()"></select><span>against</span><select id="bf-b" class="cb" aria-label="Army at the top" onchange="bfPick()"></select>
+          <select id="bf-size" aria-label="Game size" onchange="bfPick()"></select></div>
+        <div class="bfsc" id="bf-sc"></div>
+        <div class="bfb" id="bf-board"></div>
+        <div class="bfcap" id="bf-cap" aria-live="polite"></div>
+        <div id="bf-ctl"></div>
+      </div>
+      <div>
+        <div class="res"><h2>Practice</h2></div><div id="bf-pr"></div>
+        <div class="res"><h2 id="bf-ih">Issues for you</h2></div><div id="bf-is"></div>
+        <div class="res"><h2>Your lessons</h2></div><div id="bf-le"></div>
+        <div class="res"><h2>Not in it yet</h2></div><div id="bf-la"></div>
+      </div>
+    </div>
   </div>
   <div id="wg-ref" hidden>
     <div class="ftmsg" id="rf-top" style="margin:0 0 10px"></div>
@@ -206,7 +237,8 @@ const wgClone = o => JSON.parse(JSON.stringify(o)), wgStart = {a: wgClone(wg.a),
 wg.sheets = {}; wg.view = 'sim';
 const wgCur = () => wg.state && wg.state.games.find(g => g.id === wg.gid);
 function wgShow() {
-  const g = wgCur(), ok = g && g.dice !== 'none';
+  const g = wgCur(), ok = g && g.dice !== 'none', bh = bfHas(); $('wg-v-bf').hidden = !bh; $('wg-bf').hidden = wg.view !== 'bf' || !bh;
+  if (wg.view === 'bf' && g && !bh) return wgView('sim');
   $('wg-sim').hidden = wg.view !== 'sim' || !ok; $('wg-books').hidden = wg.view !== 'books' || !g; $('wg-ref').hidden = wg.view !== 'ref' || !g; $('wg-nosim').hidden = wg.view !== 'sim' || !g || ok;
 }
 function wgGame(id) {
@@ -253,7 +285,7 @@ async function wgMove(id, gid) { if (await wgPost('book/' + id + '/edit', {gid})
 
 function wgView(v) {
   wg.view = v; wgShow();
-  ['sim', 'ref', 'books'].forEach(x => { $('wg-v-' + x).classList.toggle('active', x === v); $('wg-v-' + x).setAttribute('aria-current', x === v ? 'page' : 'false'); });
+  ['sim', 'bf', 'ref', 'books'].forEach(x => { $('wg-v-' + x).classList.toggle('active', x === v); $('wg-v-' + x).setAttribute('aria-current', x === v ? 'page' : 'false'); });
   history.replaceState(null, '', '#' + v);
   wgLoad();
 }
@@ -264,7 +296,7 @@ async function wgLoad() {
   if (!wg.drawn) { wg.drawn = true; wgMode(); wgUnits(); }
   wgPickers(); wgList();
   if (wg.sys === 'hh') ['a', 'b'].forEach(s => { const e = $('wg-wait-' + s); if (e && !wg[s].hh) e.innerHTML = hhWait(); });
-  tbDraw(); if (wg.view === 'ref') rfLoad();
+  tbDraw(); if (wg.view === 'ref') rfLoad(); if (wg.view === 'bf') bfLoad(); else bfPause();
   if (wg.open) await wgBook();
   const live = wg.state.books.some(b => WG_BUSY[b.status] || (b.sheets && b.sheets.state === 'working')) || (wg.sys === 'hh' && hhLeft().length) || (wg.full && wg.full.qa.some(q => q.status === 'queued' || q.status === 'working'));
   wg.timer = setTimeout(wgLoad, live ? 4000 : 20000);
@@ -951,7 +983,250 @@ async function rfSave() {
 async function rfUndo(f, del) { if (del && !confirm('Delete ' + rf.open.nm + '?')) return; const d = await rfSend({undo: f}); if (d) d.x ? rfOpen(d.x) : rfClose(); }
 function rfNewWeapon() { rfOpen({id: '', kind: 'ranged', name: '', profile: '', nm: 'New weapon', special: [], traits: [], log: []}, 'new'); rf.edit = 'new'; rfDraw(); }
 
-const wgHash = () => (['#books', '#ref'].includes(location.hash) ? location.hash.slice(1) : 'sim');
+// ---- the battlefield: watch games, move units, teach, practice, issues (battle.py does the playing)
+const bf = {info: null, gid: null, g: null, i: 0, timer: null, poll: null, ed: null, open: {rule: true}, msg: ''};
+const bfHas = () => { const g = wgCur(); return !window.RULES_ONLINE && !!g && g.dice === 'hh'; };
+const bfPost = (act, d) => wgPost('battle/' + bf.gid + '/' + act, d);
+const bfR = (n, u) => n ? Math.max(.7, Math.sqrt(n * u.area / Math.PI)) : 0;
+const bfNow = () => bf.ed ? bf.ed.st : null;
+async function bfLoad() {
+  if (!bfHas()) return;
+  const gid = wg.gid, r = await api('/api/battle/' + gid), d = await r.json().catch(() => ({}));
+  if (gid !== wg.gid) return;
+  const none = !r.ok || d.empty || !d.board; $('bf-none').hidden = !none; $('bf-all').hidden = none;
+  if (none) { $('bf-none').textContent = d.empty ? 'Add the Horus Heresy rulebooks under Rulebooks first. The armies come out of them.' : d.error || 'The armies could not be loaded.'; return; }
+  const first = bf.gid !== gid; bf.info = d; bf.gid = gid;
+  if (first) {
+    bfPause(); bf.g = bf.ed = null; let p = {}; try { p = JSON.parse(localStorage.getItem('rules-bf') || '{}'); } catch (e) {}
+    const xs = Object.keys(d.armies[d.sizes[0]]), o = xs.map(x => '<option>' + wgE(x) + '</option>').join('');
+    $('bf-a').innerHTML = $('bf-b').innerHTML = o; $('bf-size').innerHTML = d.sizes.map(s => '<option value="' + s + '">' + s.toLocaleString('en-US') + ' points, 3 x 4 foot board</option>').join('');
+    $('bf-a').value = xs.includes(p.a) ? p.a : xs[0]; $('bf-b').value = xs.includes(p.b) ? p.b : xs[1]; $('bf-size').value = d.sizes.includes(+p.size) ? p.size : d.sizes[d.sizes.length - 1];
+    bfDraw();
+  }
+  bfSide(); bfPoll();
+}
+function bfPick() { bfPause(); bf.g = bf.ed = null; bf.msg = ''; try { localStorage.setItem('rules-bf', JSON.stringify({a: $('bf-a').value, b: $('bf-b').value, size: $('bf-size').value})); } catch (e) {} bfDraw(); }
+const bfSet = () => ({size: +$('bf-size').value, armies: [$('bf-a').value, $('bf-b').value]});
+async function bfNew(mine) {
+  if (bf.wait) return; bfPause(); bf.wait = true; bf.ed = null; bf.msg = ''; bfCtl();
+  const d = await bfPost('play', Object.assign(bfSet(), {until: mine ? 'me' : 'end', seat: 0})); bf.wait = false;
+  if (!d) return bfDraw();
+  bf.g = d; bf.i = 0; bf.mine = mine ? 0 : null; bfDraw();
+  if (mine && d.frames.length < 2) bfTake(); else bfPlay();
+}
+// where everything stands after frame i
+function bfPos() {
+  const g = bf.g, p = {}; if (bf.ed) { bf.ed.st.units.forEach(u => { const n = u.n.reduce((a, b) => a + b, 0); p[u.id] = {x: u.x, y: u.y, n, st: u.st.map(s => s === 'stunned' ? 't' : s[0]).join(''), lock: u.lock}; }); return p; }
+  g.starts[0][1].units.forEach(u => { p[u.id] = {x: u.x, y: u.y, n: u.out ? 0 : u.n.reduce((a, b) => a + b, 0), st: u.st.map(s => s === 'stunned' ? 't' : s[0]).join(''), lock: u.lock}; });
+  for (let k = 0; k <= bf.i && k < g.frames.length; k++) for (const id in g.frames[k].c) { const c = g.frames[k].c[id]; p[id] = {x: c[0], y: c[1], n: c[2], st: c[4], lock: c[5]}; }
+  return p;
+}
+const BF_ST = {p: 'pinned', s: 'suppressed', t: 'stunned', r: 'running'};
+function bfGround() {
+  const b = bf.info.board, L = {light: 'Light cover', medium: 'Cover', block: 'Wall'}, F = {light: '#33303f', medium: '#443a5a', block: '#0f0a16'};
+  let h = '<svg viewBox="0 0 ' + b.w + ' ' + b.h + '" aria-hidden="true"><rect width="' + b.w + '" height="' + b.deep + '" fill="#ffb88a" opacity=".06"/><rect y="' + (b.h - b.deep) + '" width="' + b.w + '" height="' + b.deep + '" fill="#9fd0ff" opacity=".06"/>';
+  h += b.terrain.map(t => '<rect x="' + t[0] + '" y="' + t[1] + '" width="' + (t[2] - t[0]) + '" height="' + (t[3] - t[1]) + '" rx=".4" fill="' + F[t[4]] + '" stroke="#7a668f" stroke-width=".12"' + (t[4] === 'block' ? '' : ' stroke-dasharray=".6 .4"') + '/><text x="' + (t[0] + t[2]) / 2 + '" y="' + (t[1] + (t[4] === 'block' ? 2.4 : 1.4)) + '" text-anchor="middle" font-size="1.1" fill="#c9bcd4" font-family="system-ui,sans-serif">' + L[t[4]] + '</text>').join('');
+  h += b.objectives.map(o => '<circle cx="' + o[0] + '" cy="' + o[1] + '" r="3" fill="none" stroke="#f2b866" stroke-width=".1" stroke-dasharray=".5 .5"/><circle cx="' + o[0] + '" cy="' + o[1] + '" r="1" fill="#f2b866"/><text x="' + o[0] + '" y="' + (o[1] + .5) + '" text-anchor="middle" font-size="1.4" font-weight="700" fill="#1b1424" font-family="system-ui,sans-serif">' + o[2] + '</text>').join('');
+  return h + '</svg><svg id="bf-ov" viewBox="0 0 ' + b.w + ' ' + b.h + '" aria-hidden="true"></svg>';
+}
+function bfDraw() {
+  const b = bf.info.board, el = $('bf-board');
+  if (!el.dataset.on) { el.innerHTML = bfGround(); el.dataset.on = 1; }
+  if (!bf.g) { el.querySelectorAll('.bft').forEach(e => e.remove()); $('bf-ov').innerHTML = ''; $('bf-sc').innerHTML = ''; bfCap(); bfCtl(); return; }
+  const g = bf.g, p = bfPos(), f = bf.ed ? {} : g.frames[bf.i] || {}, pc = (v, t) => (100 * v / t).toFixed(2) + '%';
+  const ids = Object.keys(p); el.querySelectorAll('.bft').forEach(e => { if (!p[e.dataset.id] || !p[e.dataset.id].n) e.remove(); });
+  ids.forEach(id => {
+    const q = p[id], u = g.units[id]; if (!q.n) return;
+    let e = el.querySelector('.bft[data-id="' + id + '"]');
+    if (!e) { e = document.createElement('button'); e.dataset.id = id; el.appendChild(e); e.onpointerdown = bfDown; e.onclick = bfTap; e.onkeydown = bfKey; }
+    const r = bfR(q.n, u), mv = bf.ed && bf.ed.moves.find(m => m.id === id), sel = bf.ed && bf.ed.sel === id, aims = bf.ed && bf.ed.sel && bf.ed.look && bf.ed.look.aims || {}, me = bf.ed && bf.ed.moves.find(m => m.id === bf.ed.sel);
+    const own = bf.ed && (bf.ed.free || +(id[0] === 'b') === bf.ed.st.active);
+    e.className = 'bft' + (id[0] === 'b' ? ' t1' : '') + ((id[0] === 'b' ? q.y > 4 : q.y > b.h - 4) ? ' up' : '') + (q.x < 5 ? ' le' : q.x > b.w - 5 ? ' ri' : '') + (f.u === id || f.t === id || sel ? ' now' : '') + (own ? ' can' : '') + (mv && !sel ? ' done' : '') + (me && me.t === id ? ' aim' : aims[id] ? ' may' : '');
+    e.style.cssText = 'left:' + pc(q.x, b.w) + ';top:' + pc(q.y, b.h) + ';width:' + pc(2 * r, b.w) + ';height:' + pc(2 * r, b.h);
+    const st = q.st.split('').map(s => BF_ST[s]).filter(Boolean).join(', ');
+    e.innerHTML = q.n + '<small>' + wgE(u.short) + (st ? '<br><i>' + st + '</i>' : '') + '</small>';
+    e.setAttribute('aria-label', u.legion + ', ' + u.short + (u.with.length ? ' with ' + u.with.join(' and ') : '') + ', ' + q.n + ' of ' + u.models + ' models' + (st ? ', ' + st : ''));
+  });
+  let ov = '';
+  if (f.t && p[f.u] && p[f.t] && f.k !== 'move') ov = '<line x1="' + p[f.u].x + '" y1="' + p[f.u].y + '" x2="' + p[f.t].x + '" y2="' + p[f.t].y + '" stroke="' + (f.k === 'shoot' ? '#f3ecf8' : '#ff9d92') + '" stroke-width=".25" stroke-dasharray="' + (f.k === 'shoot' ? '.8 .5' : '') + '"/>';
+  if (bf.ed && bf.ed.sel && p[bf.ed.sel] && !bf.ed.free) {
+    const s = bf.ed.sel, o = bf.ed.from[s] || p[s], l = bf.ed.look || {};
+    if (l.can) ov += [[l.rush, '#c9bcd4', '.5 .5'], [l.walk, '#f3ecf8', '']].filter(x => x[0]).map(x => '<circle cx="' + o.x + '" cy="' + o.y + '" r="' + x[0] + '" fill="none" stroke="' + x[1] + '" stroke-width=".14" stroke-dasharray="' + x[2] + '"/>').join('');
+    if (l.can && l.ai) ov += '<path d="M' + (l.ai[0] - .8) + ' ' + (l.ai[1] - .8) + 'l1.6 1.6m0-1.6l-1.6 1.6" stroke="#7fd6a0" stroke-width=".35" fill="none"/><line x1="' + o.x + '" y1="' + o.y + '" x2="' + l.ai[0] + '" y2="' + l.ai[1] + '" stroke="#7fd6a0" stroke-width=".12" stroke-dasharray=".4 .4"/>';
+    if (bf.ed.from[s]) ov += '<line x1="' + o.x + '" y1="' + o.y + '" x2="' + p[s].x + '" y2="' + p[s].y + '" stroke="#f3ecf8" stroke-width=".2"/>';
+    const m = bf.ed.moves.find(m => m.id === s); if (m && m.t && p[m.t]) ov += '<line x1="' + p[s].x + '" y1="' + p[s].y + '" x2="' + p[m.t].x + '" y2="' + p[m.t].y + '" stroke="#ff9d92" stroke-width=".25" stroke-dasharray=".8 .5"/>';
+  }
+  $('bf-ov').innerHTML = ov;
+  const vp = bf.ed ? bf.ed.st.vp : f.vp || [0, 0], tn = bf.ed ? bf.ed.st.turn : (() => { let t = 1; for (let k = 0; k <= bf.i; k++) { const m = g.frames[k] && g.frames[k].x.match(/^Turn (\d)/); if (m) t = m[1]; } return t; })();
+  $('bf-sc').innerHTML = '<span class="ca"><b>' + vp[0] + '</b> ' + wgE(g.armies[0]) + '</span><span>Turn ' + tn + '</span><span class="cb">' + wgE(g.armies[1]) + ' <b>' + vp[1] + '</b></span>';
+  bfCap(); bfCtl();
+}
+function bfCap() {
+  const e = $('bf-cap'), g = bf.g; let t = '', s = '';
+  if (!g) t = bf.wait ? 'Playing a whole game...' : 'Watch the two armies play each other, or command the blue one yourself.';
+  else if (bf.ed) {
+    const u = bf.ed.sel && g.units[bf.ed.sel], l = bf.ed.look || {};
+    if (bf.ed.free) { t = 'Drag anything anywhere to set up a situation.'; }
+    else if (!u) { t = 'Your move: ' + g.armies[bf.ed.st.active] + '. Drag a unit.'; s = 'What you don\'t move, the computer moves.'; }
+    else if (l.why) t = l.why + '.';
+    else {
+      const m = bf.ed.moves.find(m => m.id === bf.ed.sel);
+      t = u.short + (u.with.length ? ' with ' + u.with.join(' and ') : '') + ': ' + (!m ? l.walk + ' inches' + (l.rush ? ', or ' + l.rush + ' if it rushes' : '') : m.rush ? 'rushes, so no shooting and no charge' : bf.ed.from[bf.ed.sel] ? 'moves' : 'stays put');
+      s = !m ? (l.ai ? 'The green cross is where the computer would go.' : '') : m.t ? 'It goes for ' + g.units[m.t].short + '.' : Object.keys(l.aims || {}).length ? 'Tap an enemy with a red ring to pick its target.' : 'It has no target from there.';
+    }
+  } else { const f = g.frames[bf.i]; t = f ? f.x : ''; }
+  e.innerHTML = wgE(t) + (s ? '<small>' + wgE(s) + '</small>' : '') + (bf.msg ? '<small style="color:var(--green)">' + wgE(bf.msg) + '</small>' : '');
+}
+function bfCtl() {
+  const e = $('bf-ctl'), g = bf.g, B = (t, f, c, x) => '<button class="btn ' + (c || '') + '" onclick="' + f + '"' + (x || '') + '>' + t + '</button>'; let h = '', at = document.activeElement && document.activeElement.id;
+  const start = c => B('Watch a game', 'bfNew(false)', c, bf.wait ? ' disabled' : '') + B('Play it myself', 'bfNew(true)', '', bf.wait ? ' disabled' : '');
+  if (!g) h = '<div class="bfr">' + start('primary') + '</div>';
+  else if (bf.ed) {
+    const n = bf.ed.moves.length, w = bf.wait ? ' disabled' : '';
+    if (bf.ed.free) h = '<div class="bfr">' + B('Done setting up', 'bfFree()', 'primary') + '</div>';
+    else h = '<div class="bfr">' + B(bf.wait ? 'Working...' : 'Play this turn', 'bfGo(false)', 'primary', w) + (n ? B('Only save as a lesson', 'bfGo(true)', '', w) + B('Undo', 'bfUndo()') : '') + (bf.ed.sel && !n || bf.ed.sel && !bf.ed.moves.some(m => m.id === bf.ed.sel) && bf.ed.look && bf.ed.look.can ? B('Stay put', 'bfStay()') : '') +
+      '<label><input type="checkbox" id="bf-learn"' + (bf.learn !== false ? ' checked' : '') + ' onchange="bf.learn=this.checked"> Learn from the units I move</label><label><input type="checkbox" id="bf-every"' + (bf.every ? ' checked' : '') + ' onchange="bf.every=this.checked"> Teach all four armies, not just this one</label>' +
+      B('Move any unit anywhere', 'bfFree()') + B('Back to watching', 'bfLeave()') + '</div>';
+  } else {
+    const k = bfStart(), who = k < 0 ? '' : g.armies[g.starts[k][1].active];
+    h = '<div class="bfr"><input type="range" id="bf-rg" aria-label="Moment in the game" min="0" max="' + Math.max(0, g.frames.length - 1) + '" value="' + bf.i + '" oninput="bfPause();bf.i=+this.value;bfDraw()">' + B('Back', 'bfStep(-1)') + B(bf.timer ? 'Pause' : 'Play', 'bfPlay()', bf.timer ? '' : 'primary') + B('Next', 'bfStep(1)') + (who ? B('Take over ' + wgE(who) + ' from this turn', 'bfTake()', '', ' style="flex:1 0 100%"') : '') + start() + '</div>';
+  }
+  const r = $('bf-rg'); if (r && at === 'bf-rg' && !bf.ed && g) { r.max = g.frames.length - 1; r.value = bf.i; return; }      // don't swap the slider under a finger
+  e.innerHTML = h; if (at && $(at)) $(at).focus({preventScroll: true});
+}
+const bfStart = () => { let k = -1; bf.g.starts.forEach((s, i) => { if (s[0] <= bf.i + (bf.i === bf.g.frames.length - 1 && !bf.g.over ? 1 : 0)) k = i; }); return k; };
+function bfPause() { clearInterval(bf.timer); bf.timer = null; }
+function bfStep(d) { bfPause(); bf.i = Math.max(0, Math.min(bf.g.frames.length - 1, bf.i + d)); bfDraw(); }
+function bfPlay() {
+  if (bf.timer) { bfPause(); return bfCtl(); }
+  if (bf.i >= bf.g.frames.length - 1) { if (bf.mine != null && !bf.g.over) return bfTake(); bf.i = 0; }
+  bf.timer = setInterval(() => { if (bf.i < bf.g.frames.length - 1) { bf.i++; bfDraw(); return; } bfPause(); if (bf.mine != null && !bf.g.over) bfTake(); else bfCtl(); }, 750); bfDraw();
+}
+function bfTake() {
+  bfPause(); const k = bfStart(); if (k < 0) return; const s = bf.g.starts[k];
+  bf.g.frames.length = Math.min(bf.g.frames.length, Math.max(s[0], 0)); bf.g.starts.length = k + 1; bf.g.over = false; bf.i = Math.max(0, bf.g.frames.length - 1);
+  bf.mine = s[1].active; bf.ed = {st: wgClone(s[1]), base: wgClone(s[1]), moves: [], from: {}, sel: null, look: null}; bfDraw();
+}
+function bfLeave() { bf.ed = null; bf.mine = null; bf.msg = ''; if (!bf.g.frames.length) bf.g = null; bfDraw(); }
+function bfFree() {
+  const e = bf.ed; if (!e.free && e.moves.length) bfUndo(true);
+  e.free = !e.free; e.sel = e.look = null; e.base = wgClone(e.st); bfDraw();
+}
+function bfUndo(all) {
+  const e = bf.ed, m = all ? [] : e.moves.slice(0, -1); e.st = wgClone(e.base); e.from = {}; e.moves = m; e.sel = e.look = null;
+  m.forEach(x => { const u = e.st.units.find(u => u.id === x.id); if (x.x !== u.x || x.y !== u.y) e.from[x.id] = {x: u.x, y: u.y}; u.x = x.x; u.y = x.y; }); bfDraw();
+}
+const bfAsk = x => bfPost('check', Object.assign({size: bf.g.size, armies: bf.g.armies}, x));
+async function bfSel(id) {
+  const e = bf.ed; if (e.sel === id && e.look) return; e.sel = id; e.look = null; bfDraw(); if (e.free) return;
+  const m = e.moves.find(m => m.id === id), l = await bfAsk({state: e.base, moves: e.moves.filter(m => m.id !== id), id, x: m && m.x, y: m && m.y});
+  if (l && bf.ed === e && e.sel === id) { e.look = l; bfDraw(); }
+}
+async function bfDrop(id, x, y) {
+  const e = bf.ed, u = e.st.units.find(u => u.id === id), was = {x: u.x, y: u.y}, rest = e.moves.filter(m => m.id !== id);
+  u.x = x; u.y = y; e.sel = id; bfDraw();
+  const l = await bfAsk({state: e.free ? e.base : e.base, moves: e.free ? [] : rest, id, x, y, free: e.free});
+  if (bf.ed !== e) return;
+  const o = e.base.units.find(v => v.id === id);
+  if (!l || l.why) { u.x = was.x; u.y = was.y; e.look = Object.assign({}, e.look && e.look.can ? e.look : {}, l || {}); bfDraw(); return; }
+  u.x = l.x; u.y = l.y; e.look = l;
+  if (e.free) { const f = u.lock && e.st.units.find(v => v.id === u.lock); if (f) f.lock = null; u.lock = null; e.base = wgClone(e.st); }
+  else { e.moves = rest.concat([{id, x: l.x, y: l.y, rush: !!l.run, t: null}]); if (l.x === o.x && l.y === o.y) delete e.from[id]; else e.from[id] = {x: o.x, y: o.y}; }
+  bfDraw();
+}
+function bfStay() { const e = bf.ed, o = e.base.units.find(u => u.id === e.sel); bfDrop(e.sel, o.x, o.y); }
+function bfDown(ev) {
+  const e = bf.ed, id = this.dataset.id; if (!e || !this.classList.contains('can') || ev.button) return;
+  const box = $('bf-board').getBoundingClientRect(), b = bf.info.board, q = e.st.units.find(u => u.id === id), sx = ev.clientX, sy = ev.clientY, x0 = q.x, y0 = q.y, el = this; let far = false, x = x0, y = y0;
+  bf.skip = false; try { el.setPointerCapture(ev.pointerId); } catch (e) {}
+  el.onpointermove = m => {
+    const dx = (m.clientX - sx) / box.width * b.w, dy = (m.clientY - sy) / box.height * b.h;
+    if (!far && Math.hypot(m.clientX - sx, m.clientY - sy) < 6) return;
+    if (!far) { far = true; el.classList.add('drag'); if (!e.free) bfSel(id); }
+    x = x0 + dx; y = y0 + dy;
+    const o = e.from[id] || e.base.units.find(u => u.id === id), l = e.sel === id && e.look, top = e.free || !l ? 99 : l.can ? Math.max(l.walk, l.rush) : 0, d = Math.hypot(x - o.x, y - o.y);
+    if (d > top) { x = o.x + (x - o.x) / d * top; y = o.y + (y - o.y) / d * top; }
+    x = Math.max(.5, Math.min(b.w - .5, x)); y = Math.max(.5, Math.min(b.h - .5, y)); el.classList.add('drag'); el.style.left = 100 * x / b.w + '%'; el.style.top = 100 * y / b.h + '%';
+  };
+  el.onpointerup = el.onpointercancel = m => { el.onpointermove = el.onpointerup = el.onpointercancel = null; el.classList.remove('drag'); if (far) { bf.skip = true; setTimeout(() => { bf.skip = false; }, 60); m.type === 'pointerup' ? bfDrop(id, x, y) : bfDraw(); } };
+}
+function bfTap() {
+  const id = this.dataset.id, e = bf.ed; if (bf.skip) return;
+  if (!e) { const f = bf.g.units[id]; bf.msg = ''; $('bf-cap').innerHTML = wgE(f.short + (f.with.length ? ' with ' + f.with.join(' and ') : '')) + '<small>' + wgE(f.legion + ', ' + f.points + ' points, ' + f.models + ' models at the start') + '</small>'; return; }
+  if (e.free || +(id[0] === 'b') === e.st.active) return bfSel(id);
+  const m = e.moves.find(m => m.id === e.sel);
+  if (e.sel && e.look && (e.look.aims || {})[id]) {
+    if (m) m.t = m.t === id ? null : id; bfDraw();
+  }
+}
+function bfKey(ev) {
+  const d = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[ev.key], e = bf.ed; if (!d || !e || !this.classList.contains('can')) return;
+  ev.preventDefault(); const u = e.st.units.find(u => u.id === this.dataset.id); bfDrop(u.id, u.x + d[0], u.y + d[1]);
+}
+async function bfGo(only) {
+  const e = bf.ed, g = bf.g; if (bf.wait) return; bf.wait = true; bf.msg = ''; bfCtl();
+  const base = {size: g.size, armies: g.armies, state: e.base, moves: e.moves}; let ok = true;
+  if (e.moves.length && (only || bf.learn !== false)) {
+    const l = await bfPost('teach', Object.assign({all: !!bf.every}, base)); ok = !!l;
+    if (l) { const k = l.now && (l.now[g.armies[e.st.active]] || []); bf.msg = l.later ? 'Saved. The practice that is running picks it up.' : k[1] === 1 ? (k[0] ? 'Learned. It would now make that move itself.' : 'Saved, but it would still move differently.') : 'Learned. It now agrees with ' + k[0] + ' of your ' + k[1] + ' lessons.'; bfLoad(); }
+  }
+  if (!ok || only) { bf.wait = false; if (ok) bfUndo(true); else bfDraw(); return; }
+  const d = await bfPost('play', Object.assign({until: 'me', seat: e.st.active}, base)); bf.wait = false;
+  if (!d) return bfDraw();
+  const off = g.frames.length; if (!off) g.starts = [[0, e.base]]; else g.starts[g.starts.length - 1][1] = e.base;      // the game so far stays, the new part follows it
+  d.starts.slice(1).forEach(s => g.starts.push([s[0] + off, s[1]])); g.frames = g.frames.concat(d.frames); g.over = d.over; g.state = d.state;
+  if (off) g.frames[off].c = Object.assign(Object.fromEntries(e.base.units.map(u => [u.id, [u.x, u.y, u.out ? 0 : u.n.reduce((a, b) => a + b, 0), 0, u.st.map(s => s === 'stunned' ? 't' : s[0]).join(''), u.lock || '']])), g.frames[off].c);
+  bf.ed = null; bf.i = off; bfDraw(); bfPlay();
+}
+// ---- the right-hand side
+const bfMin = m => m >= 90 ? wgN(m / 60) + ' hours' : m >= 1 ? Math.round(m) + (Math.round(m) === 1 ? ' minute' : ' minutes') : 'under a minute';
+function bfSide() { bfPractice(); bfIssues(); bfRest(); }
+function bfPractice() {
+  const s = bf.info.status, r = bf.info.results || {}, on = ['running', 'starting'].includes(s.state), xs = Object.keys(bf.info.armies[bf.info.sizes[0]]); let h = '<div class="bfp">';
+  if (on) {
+    const done = Math.max(0, Math.min(1, (s.clock - s.began) / Math.max(1, s.end - s.began))), left = (s.end - s.clock) / 60;
+    h += '<div class="pbar" role="progressbar" aria-label="Practice" aria-valuenow="' + Math.round(done * 100) + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + (done * 100).toFixed(1) + '%"></i></div><p>' + wgE(s.step || '') + '. ' + (s.games || 0).toLocaleString('en-US') + ' games so far. ' + (left > 0 ? bfMin(left) + ' left.' : 'Almost done.') + '</p>';
+  } else {
+    if (s.state === 'failed') h += '<div class="note warn">The last practice stopped: ' + wgE(s.step) + '</div>';
+    if (s.state === 'cut off') h += '<div class="note warn">The last practice was cut off. What it had learned by its last check is kept.</div>';
+    h += '<p>The armies play themselves over and over and keep what wins. It runs on the processor, so the graphics cards stay free.</p>';
+  }
+  const now = on ? s.now : r.now, base = on ? s.base : r.base;
+  if (now && base) h += '<table class="dmg"><thead><tr><th>Wins against an untrained opponent</th><th>Untrained</th><th>Now</th></tr></thead><tbody>' + xs.filter(x => x in now).map(x => '<tr><th>' + wgE(x) + '</th><td>' + wgPct(base[x]) + '</td><td><b>' + wgPct(now[x]) + '</b></td></tr>').join('') + '</tbody></table>';
+  if (!on && r.at) h += '<p style="color:var(--dim);margin-top:8px">' + (r.total || r.games).toLocaleString('en-US') + ' practice games in all. The last session took ' + bfMin(r.minutes) + ', at ' + r.size.toLocaleString('en-US') + ' points.</p>';
+  if (!on && r.pairs && Object.keys(r.pairs).length) h += '<details class="bfi"><summary>Who beats whom, both trained</summary><table class="dmg"><tbody>' + Object.entries(r.pairs).map(([k, v]) => { const [a, b] = k.split('|'); return '<tr><th>' + wgE(a) + '</th><td>' + wgPct(v[0] / v[2]) + ' to ' + wgPct(v[1] / v[2]) + '</td><td>' + wgE(b) + '</td></tr>'; }).join('') + '</tbody></table></details>';
+  h += '<div class="bfr">' + (on ? '<button class="btn" onclick="bfAct(this,\'stop\')">Stop and keep what it learned</button>' : '<select id="bf-min" aria-label="How long" style="flex:1 1 150px;width:auto"><option value="10">10 minutes</option><option value="60">1 hour</option><option value="480">8 hours, overnight</option></select><button class="btn primary" onclick="bfAct(this,\'train\',{minutes:+$(\'bf-min\').value,size:+$(\'bf-size\').value})">Start practicing</button>' + (r.at ? '<button class="btn" onclick="confirm(\'Forget everything it practiced? Your lessons stay.\')&&bfAct(this,\'reset\')">Start over</button>' : '')) + '</div></div>';
+  const v = $('bf-min') && $('bf-min').value; $('bf-pr').innerHTML = h; if (v && $('bf-min')) $('bf-min').value = v;
+}
+async function bfAct(b, act, d) { b.disabled = true; await bfPost(act, d || {}); await bfLoad(); }
+function bfPoll() {
+  clearTimeout(bf.poll); if (wg.view !== 'bf' || !['running', 'starting'].includes(bf.info.status.state)) return;
+  bf.poll = setTimeout(async () => {
+    try { const d = await (await api('/api/battle/' + bf.gid + '/status')).json(); if (!['running', 'starting'].includes(d.status.state)) return bfLoad(); bf.info.status = d.status; bfPractice(); } catch (e) {} bfPoll(); }, 2500);
+}
+const BF_KIND = [['rule', 'Your call'], ['odd', 'Looks wrong'], ['fix', 'Numbers the scan lost'], ['gap', 'Rules the dice skip']];
+function bfIssues() {
+  const all = bf.info.issues, open = all.filter(x => x.open); $('bf-ih').textContent = open.length ? 'Issues for you (' + open.length + ')' : 'Issues for you';
+  const row = x => '<div class="bfx"><b>' + wgE(x.title) + '</b><p>' + wgE(x.text) + '</p><div class="bt">' + (x.options ? x.options.map(o => '<button class="btn" aria-pressed="' + (!x.open && x.answer === o[0]) + '" onclick="bfSay(this,\'' + wgE(x.id) + '\',\'' + o[0] + '\')">' + wgE(o[1]) + (x.open && x.answer === o[0] ? ' (used now)' : '') + '</button>').join('') :
+    (x.follow && x.open ? '<button class="btn" onclick="bfFollow(this,this.dataset.i)" data-i="' + wgE(x.id) + '">Make it follow me</button>' : '') + (x.uid ? '<button class="btn" onclick="bfPeek(this,\'' + (x.kind === 'gap' ? 'rule' : 'unit') + '\')" data-i="' + wgE(x.uid) + '">' + (x.kind === 'gap' ? 'Say what it does' : 'Open in the reference') + '</button>' : '') +
+    '<button class="btn" data-i="' + wgE(x.id) + '" onclick="bfSay(this,this.dataset.i,' + (x.open ? '\'ok\'' : '\'\'') + ')">' + (x.open ? 'Leave it' : 'Bring it back') + '</button>') + '</div></div>';
+  const part = (k, t, xs) => xs.length ? '<details class="bfi"' + (bf.open[k] ? ' open' : '') + ' ontoggle="bf.open.' + k + '=this.open"><summary>' + t + ' <span class="pill">' + xs.length + '</span></summary>' + xs.map(row).join('') + '</details>' : '';
+  $('bf-is').innerHTML = (open.length ? '' : '<p>Nothing needs you right now.</p>') + BF_KIND.map(k => part(k[0], k[1], open.filter(x => x.kind === k[0]))).join('') + part('done', 'Settled', all.filter(x => !x.open));
+}
+async function bfSay(b, id, value) { b.disabled = true; await bfPost('answer', {id, value}); bfLoad(); }
+async function bfFollow(b, id) { b.disabled = true; if (await bfPost('follow')) await bfPost('answer', {id, value: 'ok'}); bfLoad(); }
+async function bfPeek(b, kind) {
+  const was = b.textContent; b.disabled = true; b.textContent = 'Opening...'; await rfLoad().catch(() => {}); b.disabled = false; b.textContent = was;
+  const x = rfFind(b.dataset.i, kind) || rfFind(b.dataset.i, 'weapon'); if (x) { rfOpen(x); $('rf-d').addEventListener('close', () => bfLoad(), {once: true}); } else b.textContent = 'Not found. Reload the page';
+}
+function bfRest() {
+  const l = bf.info.lessons;
+  $('bf-le').innerHTML = l.length ? '<details class="bfi"' + (bf.open.les ? ' open' : '') + ' ontoggle="bf.open.les=this.open"><summary>Moves you showed it <span class="pill">' + l.length + '</span></summary>' + l.map(x => '<div class="bfx"><p>' + wgE(x.what) + (x.all ? ' (all armies)' : '') + '</p><div class="bt"><button class="btn" onclick="bfAct(this,\'forget\',{n:' + x.n + '})">Delete</button></div></div>').join('') + '</details>' :
+    '<p>None yet. Watch a game, stop where it plays badly, tap Take over, and drag the unit to where it should have gone.</p>';
+  $('bf-la').innerHTML = '<details class="bfi"' + (bf.open.la ? ' open' : '') + ' ontoggle="bf.open.la=this.open"><summary>Still to come for the full game <span class="pill">' + bf.info.later.length + '</span></summary><ul style="margin:0 0 12px;padding-left:20px;line-height:1.6">' + bf.info.later.map(x => '<li>' + wgE(x[0].toUpperCase() + x.slice(1)) + '</li>').join('') + '</ul></details>';
+}
+
+const wgHash = () => (['#books', '#ref', '#bf'].includes(location.hash) ? location.hash.slice(1) : 'sim');
 wgView(wgHash()); window.addEventListener('hashchange', () => { if (wgHash() !== wg.view) wgView(wgHash()); });
 </script>
 </body>

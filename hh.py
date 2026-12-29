@@ -1017,7 +1017,7 @@ def shoot(me, foe, ctx, stats):
     ctx = dict(ctx, volley=ctx.get("volley", False), die=me.die)
     for gi, (g, n) in enumerate(zip(me.u["groups"], me.n)):
         if n:
-            c = dict(ctx, g=g, snap=ctx["volley"] and not g["firestorm"])
+            c = dict(ctx, g=g, snap=ctx.get("snap", False) or ctx["volley"] and not g["firestorm"])
             for q, label, copies in choose(g, gi, foe, c, False, me):
                 plan.append((g, gi, n * copies, q, label, c))
     for g, gi, n, q, label, c in plan:
@@ -1036,15 +1036,16 @@ def shoot(me, foe, ctx, stats):
     return total
 
 
-def brawl(a, b, charged, sa, sb):
-    """One round of combat in initiative order: models killed before their step do not strike."""
+def brawl(a, b, charged, sa, sb, slow=(False, False)):
+    """One round of combat in initiative order: models killed before their step do not strike.
+    slow = a side with a status, which always strikes at step 1."""
     steps = []
     for who, me, foe in ((0, a, b), (1, b, a)):
         for gi, (g, n) in enumerate(zip(me.u["groups"], me.n)):
             if n and g["fights"]:
                 ctx = {"charged": charged == who, "outnumbered": foe.bulk() > me.bulk(), "dist": 0, "g": g, "still": False, "face": "R", "cover": 0, "clump": 3, "volley": False, "die": me.die}
                 for q, label, _ in choose(g, gi, foe, ctx, True, me):
-                    steps.append((q["I"], who, gi, g, q, label, ctx))
+                    steps.append((1 if slow[who] else q["I"], who, gi, g, q, label, ctx))
     for i, who, gi, g, q, label, ctx in steps:
         (sa, sb)[who].setdefault("init", {}).setdefault(label, set()).add(i)
     out = [0, 0]
