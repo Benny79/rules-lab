@@ -546,6 +546,8 @@ def weapon_rules(special):
             out[k] = int(n[0].replace("S", "5")) if n else 3
         elif k == "template":
             out[k] = 2 if "hell" in v.lower() else 1
+        elif k == "phage":
+            out[k] = [x for x in re.findall(r"WS|BS|[MSTIA]", v)] or ["T"]
         elif k == "shock":      # the statuses it causes, by their number on the Vehicle Damage Table
             out[k] = {i for i, x in enumerate(("stun", "pin", "suppress")) if x in v.lower()} or {0}
         else:
@@ -867,6 +869,8 @@ def can_use(p, foe, ctx, melee):
         return False
     if melee:
         return True
+    if ctx.get("blind") and "barrage" not in p["rules"]:         # out of sight: only weapons with Barrage
+        return False
     return p["lo"] <= ctx["dist"] <= p["R"] and (not ctx["volley"] or p["assault"] or ctx["g"]["implacable"] and "heavy" not in p["rules"] and "ordnance" not in p["rules"])
 
 
@@ -895,6 +899,8 @@ def value(q, g, foe, ctx, melee):
     ph = 1 if need == 0 else max(0, 7 - need) / 6
     pc = max(0, 7 - max(crit, need)) / 6
     pr = max(0, 7 - max(r.get("rending", 7), need)) / 6
+    if ctx.get("blind") and "blast" in r:       # no Hit Test: one marker in three stays put, the others mostly drift off
+        ph, pc, pr = .45, 0, 0
     n = q["n"]
     if "blast" in r:
         n *= marker("blast", r["blast"], foe.alive(), ctx)
@@ -1007,6 +1013,17 @@ def hit_rolls(q, tests, g, foe, ctx, melee, own, tally):
     over, mis = r.get("overload", 0) if not melee else 0, 0
     per = marker("blast", r["blast"], foe.alive(), ctx) if "blast" in r else 1
     plain = crits = rends = 0
+    drift = ctx.get("drift") if "blast" in r else None          # on a board a Blast Marker that misses comes down somewhere else
+    if drift and ctx.get("blind"):
+        got = drift(q, 0, tests, r.get("barrage") or 1)
+        plain = sum(got)
+        if rolls is not None:
+            rolls += [int(x > 0) for x in got]
+        if log:
+            log("Out of Line of Sight: no Hit Tests, an Indirect Scatter Roll for each Blast Marker. %d Hit%s on the target" % (plain, "" if plain == 1 else "s"), 326)
+        tally["attacks"] += tests
+        tally["hits"] += plain
+        return plain, 0, 0
     if "template" in r:
         each = ctx["flames"](ctx["gi"], r["template"], q["n"]) if ctx.get("flames") else None      # on a board every model lays its own template
         plain = sum(each) if each is not None else tests * marker("template", r["template"], foe.alive(), ctx)
@@ -1038,6 +1055,9 @@ def hit_rolls(q, tests, g, foe, ctx, melee, own, tally):
         how = "WS %d against WS %d" % (q.get("WS", g["WS"]), 1 if not f0["fights"] else ctx.get("foe_ws") or foe.most("WS")) if melee else "BS %d%s" % (q.get("BS", g["BS"]), ", Snap Shots" if ctx["snap"] else "")
         log("Hit Tests: %s, %s. Rolled %s = %d Hit%s%s" % (how, "automatic" if need == 0 else "can't hit" if need > 6 else "need %d+" % need, dice(seen) or "nothing", plain + crits + rends, "" if plain + crits + rends == 1 else "s",
             (", %d of them Critical" % crits if crits else "") + (", %d of them Rending" % rends if rends else "") + (", %d under each marker" % per if per > 1 else "") + (", %d Misfire" % mis if mis else "")), 195 if melee else 194)
+    if drift:
+        good = tests if need == 0 else (plain + crits + rends) // per
+        plain += sum(drift(q, good, tests - good, 0))
     tally["attacks"] += tests
     tally["hits"] += plain + crits + rends
     if mis:

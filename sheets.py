@@ -379,6 +379,9 @@ def parse_option(t):
     if "\n" not in s:
         s = re.sub(r"(Points?|Free)[^\w\s(]\W+.*$", r"\1", s)
     s = re.sub(r"(?<=[\w.])[':~*;\s]+$", "", s)
+    two = re.search(r"\bmust have two options from the following list selected for it", s)
+    if two:                             # both arms of a Knight
+        s = s[:two.start()] + "must have one of the following selected for it" + s[two.end():]
     loose = re.match(r"(Any|Each|One or more|One) of (?:this Model's|its) (.+?) may be exchanged for", s)
     if loose:
         s = "This Model may have its %s exchanged for%s" % (loose[2], s[loose.end():])
@@ -455,7 +458,7 @@ def parse_option(t):
         o["once"] = True
     if re.match(r"[^:]*\bmust\b", t):
         o["must"] = True
-    if o.get("kind") == "add" and re.search(r"may have up to two of the following", t):
+    if o.get("kind") == "add" and re.search(r"may have up to two of the following", t) or two:
         o["cap"] = 2
     if re.search(r"one of each of the following", t):
         o["many"] = True
