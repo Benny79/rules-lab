@@ -1089,7 +1089,7 @@ function bfFx(f, now) {
   if (key === null || bf.fxOf !== bf.g) { if (e) e.innerHTML = $('bf-hp').innerHTML = ''; clearTimeout(bf.fxT); bf.fxAt = null; bf.fxOf = bf.g; $('bf-board').classList.remove('fxon'); }
   if (key === null || bf.fxAt === key) return;       // the same moment drawn again: let it finish
   bf.fxAt = key; clearTimeout(bf.fxT);
-  const [h, hp] = bfFxDraw(f, bf.i ? bfPos(bf.i - 1) : now, now); if (!h && !hp) return;
+  const [h, hp] = bfFxDraw(f, bf.i ? bfPos(bf.i - 1) : now, now);
   e.innerHTML = h; $('bf-hp').innerHTML = hp; $('bf-board').classList.add('fxon');
   bf.fxT = setTimeout(() => { e.innerHTML = $('bf-hp').innerHTML = ''; $('bf-board').classList.remove('fxon'); }, 1750);
 }
