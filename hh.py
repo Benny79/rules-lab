@@ -538,7 +538,7 @@ def to_int(v, dflt=0):
 def profile(p, cat=None):
     """One printed profile in numbers."""
     r = weapon_rules(p["special"])
-    q = {"fx": effects_of(p["special"], cat) if cat else [], "label": re.sub(r"[^\w)]+$", "", p["profile"]) + ('"' if re.search(r"\d-\d+$|^\d+$", p["profile"]) else ""), "kind": p["kind"], "rules": r, "assault": any(re.match(r"assault", t, re.I) for t in p["traits"]), "combi": p.get("combi", 0),
+    q = {"fx": effects_of(p["special"], cat) if cat else [], "label": re.sub(r"[^\w)]+$", "", p["profile"]) + ('"' if re.search(r"\d-\d+$|^\d+$", p["profile"]) else ""), "kind": p["kind"], "look": weapon_look(p, r), "rules": r, "assault": any(re.match(r"assault", t, re.I) for t in p["traits"]), "combi": p.get("combi", 0),
          "AP": 99 if p["AP"] in ("-", "") else abs(to_int(p["AP"], 99)), "D": max(1, to_int(p["D"], 1))}
     if p["kind"] == "ranged":
         rg = p["R"]
@@ -773,6 +773,16 @@ def ready(p, g, ctx, melee, name=""):
                 elif k in q:
                     q[k] = max(1, min(10 if k in ("WS", "BS") else 99, v if put else q[k] + v))
     return q
+
+
+def weapon_look(p, rules):
+    """How a weapon looks on the Battlefield, from its printed traits: flame, laser or tracer; fist, power or blade."""
+    t = " ".join(p["traits"]).lower()
+    if p["kind"] == "ranged":
+        return "flame" if "template" in rules or re.search(r"flame|phosphex", t) else "laser" if re.search(r"\blas\b|volkite|plasma|melta|conversion|disintegrator|particle|graviton|\barc\b", t) else "tracer"
+    if re.search(r"thunder|power fist|chainfist", p["name"], re.I):
+        return "fist"
+    return "power" if re.search(r"\bpower\b|psychic", t) else "blade"
 
 
 def ready_plain(p, g, ctx, melee, name=""):
@@ -1104,6 +1114,8 @@ def shoot(me, foe, ctx, stats):
             me.used[(gi, id(q["p"]))] = me.used.get((gi, id(q["p"])), 0) + 1
         if ctx.get("log"):
             ctx["log"]("Fire Group: %d x %s (%s), Firepower %d each, S %d, AP %s, Damage %d%s" % (n, label, g["name"], q["n"], q["S"], q["AP"] if q["AP"] < 99 else "-", q["D"], names(q["rules"])), 248)
+        if ctx.get("used") is not None:
+            ctx["used"].add((gi, c["dist"], q["p"].get("look", "tracer")))
         total += strike(q, n * q["n"], g, foe, c, False, own, tab(stats, ("ranged", label)))
     for q, n in own["mis"]:                          # an overloaded weapon turns on its own unit
         if me.alive() > 0:
@@ -1128,7 +1140,7 @@ def names(rules):
     return "; " + ", ".join(x) if x else ""
 
 
-def brawl(a, b, charged, sa, sb, slow=(False, False), hook=None, after=None, log=None):
+def brawl(a, b, charged, sa, sb, slow=(False, False), hook=None, after=None, log=None, used=None):
     """One round of combat, Initiative Step by Initiative Step: models killed in an earlier step do not strike, both sides of one step do.
     slow = a side with a status, which always strikes at step 1. On a board, hook(step, [groups that strike, per side]) piles them in and
     says how many of each can strike, and after(step) takes the dead off."""
@@ -1164,6 +1176,8 @@ def brawl(a, b, charged, sa, sb, slow=(False, False), hook=None, after=None, log
                 ctx = dict(ctx, outnumbered=big[who])
                 q = ready(q["p"], g, ctx, True)
             c = dict(ctx, **fixed[who])
+            if used:
+                used[who].add(q["p"].get("look", "power" if label == "Death strike" else "blade"))
             if log:
                 log("Strike Group: %d Engaged %s with %s, %d attacks" % (n, g["name"], label, n * q["n"]), 267)
             if foe.u["groups"][foe.front()]["veh"]:

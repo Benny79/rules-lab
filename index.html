@@ -107,6 +107,12 @@
   .bfsc{display:flex;justify-content:space-between;align-items:baseline;font:700 19px/1.1 var(--h);margin:0 0 6px;gap:8px}.bfsc b{font-size:34px}.bfsc span:nth-child(2){color:var(--dim);font-size:17px}
   .bfb{position:relative;width:100%;aspect-ratio:36/48;background:#231a2e;border:1px solid var(--line);border-radius:6px;overflow:hidden;user-select:none;-webkit-user-select:none;container-type:inline-size}.bfb svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   #bf-mo circle{stroke:#0f0a16;stroke-width:.14;transition:transform .35s,opacity .35s}#bf-mo .d{stroke:none;fill:#1b1424}#bf-mo .h{fill:#ffe08a;stroke-width:.12}#bf-mo .gone{opacity:0}#bf-mo .now .b{stroke:var(--text);stroke-width:.26}#bf-mo .aim .b{stroke:#ff5a4a;stroke-width:.4}#bf-mo .may .b{stroke:var(--red);stroke-width:.24}#bf-mo .done{opacity:.75}#bf-mo .drag circle{transition:none}
+  .fxon #bf-mo .gone{transition-delay:.7s}.tr{stroke-dasharray:9 24.34;animation:bftr .42s linear 2 both}.mz{animation:bfmz .14s linear 6 alternate both}.ls{animation:bfls .42s ease-out 2 both}.fl{animation:bffl 1.05s ease-out both}
+  .sw{animation:bfsw .42s cubic-bezier(.5,0,.9,.5) 3 both}.sw.r{animation-name:bfswr}.sp{animation:bfsp .42s linear 3 both}.pu{animation:bfpu .6s cubic-bezier(.5,0,.8,.4) 2 both}.zp{animation:bfzp .6s linear 2 both}
+  @keyframes bftr{from{stroke-dashoffset:33.34;opacity:1}95%{opacity:1}to{stroke-dashoffset:-33.34;opacity:0}}@keyframes bfmz{from{opacity:0}to{opacity:1}}@keyframes bfls{0%{opacity:0}12%{opacity:1}55%{opacity:.9}100%{opacity:0}}
+  @keyframes bffl{0%{transform:scale(.05,.3);opacity:.9}35%{transform:scale(1,1);opacity:.85}50%{transform:scale(.94,.75)}65%{transform:scale(1.02,1.1);opacity:.85}100%{transform:scale(1.04,.6);opacity:0}}
+  @keyframes bfsw{0%,100%{transform:rotate(-34deg)}55%{transform:rotate(4deg)}70%{transform:rotate(-6deg)}}@keyframes bfswr{0%,100%{transform:rotate(34deg)}55%{transform:rotate(-4deg)}70%{transform:rotate(6deg)}}
+  @keyframes bfsp{0%,48%{opacity:0}56%{opacity:1}100%{opacity:0}}@keyframes bfpu{0%,100%{transform:translateY(1.1px)}50%{transform:translateY(-.5px)}}@keyframes bfzp{0%,42%{opacity:0}48%{opacity:1}58%{opacity:.25}64%{opacity:1}90%,100%{opacity:0}}
   .bfl{position:absolute;transform:translate(-50%,0);background:none;border:0;padding:1px 3px;white-space:nowrap;font:600 11px/1.15 system-ui,sans-serif;color:var(--text);text-shadow:0 0 3px #1b1424,0 0 3px #1b1424,0 0 3px #1b1424;transition:left .35s,top .35s;-webkit-tap-highlight-color:transparent}.bfl.up{transform:translate(-50%,-100%)}.bfl.le{transform:none}.bfl.le.up{transform:translate(0,-100%)}.bfl.ri{transform:translate(-100%,0)}.bfl.ri.up{transform:translate(-100%,-100%)}.bfl i{color:var(--amber);font-style:normal}.bfl.drag{transition:none}.bfl.can{cursor:grab}
   .bfcap{min-height:46px;padding:9px 2px 4px;font-size:16px;line-height:1.35}.bfcap small{display:block;color:var(--dim);font-size:14px}
   .bfn{margin:8px 0 0;font-size:.85rem;color:var(--dim)}.bfr{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bfr .btn{flex:1 1 auto;min-height:46px;font-size:15px;font-weight:600}.bfr input[type=range]{flex:1 0 100%;accent-color:#9d8bb0;min-height:30px;margin:0}.bfr label{flex:1 0 100%;display:flex;gap:9px;align-items:center;min-height:36px;font-size:15px}.bfr input[type=checkbox]{width:20px;height:20px;accent-color:#9d8bb0}
@@ -1014,11 +1020,11 @@ async function bfNew(mine) {
   if (mine && d.frames.length < 2) bfTake(); else bfPlay();
 }
 // where everything stands after frame i
-function bfPos() {
-  const g = bf.g, p = {}, S = u => { const c = bfMid(u.m); return {x: c[0], y: c[1], m: u.m, n: bfLive(u.m).length, st: u.st.map(s => s === 'stunned' ? 't' : s[0]).join(''), lock: u.lock}; };
+function bfPos(at) {
+  const g = bf.g, p = {}, end = at === undefined ? bf.i : at, S = u => { const c = bfMid(u.m); return {x: c[0], y: c[1], m: u.m, n: bfLive(u.m).length, st: u.st.map(s => s === 'stunned' ? 't' : s[0]).join(''), lock: u.lock}; };
   if (bf.ed) { bf.ed.st.units.forEach(u => { p[u.id] = S(u); }); return p; }
   g.starts[0][1].units.forEach(u => { p[u.id] = S(u); });
-  for (let k = 0; k <= bf.i && k < g.frames.length; k++) for (const id in g.frames[k].c) { const c = g.frames[k].c[id]; p[id] = {x: c[0], y: c[1], n: c[2], st: c[4], lock: c[5], m: c[6]}; }
+  for (let k = 0; k <= end && k < g.frames.length; k++) for (const id in g.frames[k].c) { const c = g.frames[k].c[id]; p[id] = {x: c[0], y: c[1], n: c[2], st: c[4], lock: c[5], m: c[6]}; }
   return p;
 }
 const BF_ST = {p: 'pinned', s: 'suppressed', t: 'stunned', r: 'running'};
@@ -1027,12 +1033,12 @@ function bfGround() {
   let h = '<svg viewBox="0 0 ' + b.w + ' ' + b.h + '" aria-hidden="true"><rect width="' + b.w + '" height="' + b.deep + '" fill="#ffb88a" opacity=".06"/><rect y="' + (b.h - b.deep) + '" width="' + b.w + '" height="' + b.deep + '" fill="#9fd0ff" opacity=".06"/>';
   h += b.terrain.map(t => '<rect x="' + t[0] + '" y="' + t[1] + '" width="' + (t[2] - t[0]) + '" height="' + (t[3] - t[1]) + '" rx=".4" fill="' + F[t[4]] + '" stroke="#7a668f" stroke-width=".12"' + (t[4] === 'block' ? '' : ' stroke-dasharray=".6 .4"') + '/><text x="' + (t[0] + t[2]) / 2 + '" y="' + (t[1] + (t[4] === 'block' ? 2.4 : 1.4)) + '" text-anchor="middle" font-size="1.1" fill="#c9bcd4" font-family="system-ui,sans-serif">' + L[t[4]] + '</text>').join('');
   h += b.objectives.map(o => '<circle cx="' + o[0] + '" cy="' + o[1] + '" r="3" fill="none" stroke="#f2b866" stroke-width=".1" stroke-dasharray=".5 .5"/><circle cx="' + o[0] + '" cy="' + o[1] + '" r="1" fill="#f2b866"/><text x="' + o[0] + '" y="' + (o[1] + .5) + '" text-anchor="middle" font-size="1.4" font-weight="700" fill="#1b1424" font-family="system-ui,sans-serif">' + o[2] + '</text>').join('');
-  return h + '</svg><svg id="bf-mo" viewBox="0 0 ' + b.w + ' ' + b.h + '" aria-hidden="true"></svg><svg id="bf-ov" viewBox="0 0 ' + b.w + ' ' + b.h + '" aria-hidden="true"></svg>';
+  return h + '</svg><svg id="bf-mo" viewBox="0 0 ' + b.w + ' ' + b.h + '" aria-hidden="true"></svg><svg id="bf-ov" viewBox="0 0 ' + b.w + ' ' + b.h + '" aria-hidden="true"></svg><svg id="bf-fx" viewBox="0 0 ' + b.w + ' ' + b.h + '" aria-hidden="true"></svg>';
 }
 function bfDraw() {
   const b = bf.info.board, el = $('bf-board');
   if (!el.dataset.on) { el.innerHTML = bfGround(); el.dataset.on = 1; el.onpointerdown = bfDown; el.addEventListener('touchstart', ev => { const h = bfHit(ev.touches[0]); if (bf.ed && h && bfOwn(h)) ev.preventDefault(); }, {passive: false}); }
-  if (!bf.g) { el.querySelectorAll('.bfl').forEach(e => e.remove()); $('bf-ov').innerHTML = $('bf-mo').innerHTML = ''; $('bf-sc').innerHTML = ''; bfCap(); bfCtl(); return; }
+  if (!bf.g) { el.querySelectorAll('.bfl').forEach(e => e.remove()); $('bf-ov').innerHTML = $('bf-mo').innerHTML = ''; bfFx(); $('bf-sc').innerHTML = ''; bfCap(); bfCtl(); return; }
   const g = bf.g, p = bfPos(), f = bf.ed ? {} : g.frames[bf.i] || {}, pc = (v, t) => (100 * v / t).toFixed(2) + '%';
   const me = bf.ed && bf.ed.moves.find(m => m.id === bf.ed.sel), aims = bf.ed && bf.ed.sel && bf.ed.look && bf.ed.look.aims || {}, mo = $('bf-mo'), key = g.armies.join() + g.size;
   if (mo.dataset.k !== key) { mo.innerHTML = ''; mo.dataset.k = key; el.querySelectorAll('.bfl').forEach(e => e.remove()); }
@@ -1055,7 +1061,7 @@ function bfDraw() {
     L.setAttribute('aria-label', u.legion + ', ' + u.short + (u.with.length ? ' with ' + u.with.join(' and ') : '') + ', ' + q.n + ' of ' + u.models + ' models' + (st ? ', ' + st : ''));
   });
   let ov = '';
-  if (f.t && p[f.u] && p[f.t] && f.k !== 'move') ov = '<line x1="' + p[f.u].x + '" y1="' + p[f.u].y + '" x2="' + p[f.t].x + '" y2="' + p[f.t].y + '" stroke="' + (f.k === 'shoot' ? '#f3ecf8' : '#ff9d92') + '" stroke-width=".25" stroke-dasharray="' + (f.k === 'shoot' ? '.8 .5' : '') + '"/>';
+  if (f.t && p[f.u] && p[f.t] && f.k !== 'move') ov = '<line x1="' + p[f.u].x + '" y1="' + p[f.u].y + '" x2="' + p[f.t].x + '" y2="' + p[f.t].y + '" stroke="' + (f.k === 'shoot' ? '#f3ecf8' : '#ff9d92') + '" stroke-width="' + (f.fx ? .1 : .25) + '"' + (f.fx ? ' opacity=".55"' : '') + ' stroke-dasharray="' + (f.k === 'shoot' ? '.8 .5' : '') + '"/>';
   if (bf.ed && bf.ed.sel && p[bf.ed.sel] && !bf.ed.free) {
     const s = bf.ed.sel, o = bf.ed.from[s] || p[s], l = bf.ed.look || {};
     if (l.can) ov += [[l.rush, '#c9bcd4', '.5 .5'], [l.walk, '#f3ecf8', '']].filter(x => x[0]).map(x => '<circle cx="' + o.x + '" cy="' + o.y + '" r="' + x[0] + '" fill="none" stroke="' + x[1] + '" stroke-width=".14" stroke-dasharray="' + x[2] + '"/>').join('');
@@ -1063,10 +1069,61 @@ function bfDraw() {
     if (bf.ed.from[s]) ov += '<line x1="' + o.x + '" y1="' + o.y + '" x2="' + p[s].x + '" y2="' + p[s].y + '" stroke="#f3ecf8" stroke-width=".2"/>';
     const m = bf.ed.moves.find(m => m.id === s); if (m && m.t && p[m.t]) ov += '<line x1="' + p[s].x + '" y1="' + p[s].y + '" x2="' + p[m.t].x + '" y2="' + p[m.t].y + '" stroke="#ff9d92" stroke-width=".25" stroke-dasharray=".8 .5"/>';
   }
-  $('bf-ov').innerHTML = ov;
+  $('bf-ov').innerHTML = ov; bfFx(f, p);
   const vp = bf.ed ? bf.ed.st.vp : f.vp || [0, 0], tn = bf.ed ? bf.ed.st.turn : (() => { let t = 1; for (let k = 0; k <= bf.i; k++) { const m = g.frames[k] && g.frames[k].x.match(/^Turn (\d)/); if (m) t = m[1]; } return t; })();
   $('bf-sc').innerHTML = '<span class="ca"><b>' + vp[0] + '</b> ' + wgE(g.armies[0]) + '</span><span>Turn ' + tn + '</span><span class="cb">' + wgE(g.armies[1]) + ' <b>' + vp[1] + '</b></span>';
   bfCap(); bfCtl();
+}
+// ---- shots and blows: drawn once when a moment comes up. The server says which model fires what and what each side fights with.
+const bfLong = f => !!(f && f.fx && f.fx.length);
+const BF_SW = 'M-.17 0L-.17 -2.9L0 -3.35L.17 -2.9L.17 0Z', BF_ZAP = 'M.5 -4.4L-.75 -2.1L.05 -2.1L-.5 -.2L1.15 -2.75L.3 -2.75L1.05 -4.4Z';
+function bfArm(kind, team) {         // one weapon, hilt at 0,0, pointing up
+  const c = team ? 'var(--b)' : 'var(--a)';
+  if (kind === 'fist') return '<rect x="-.4" y="-.5" width=".8" height="1.5" rx=".2" fill="' + c + '" stroke="#0f0a16" stroke-width=".1"/><rect x="-.85" y="-2" width="1.7" height="1.65" rx=".4" fill="#dfe9f5" stroke="#0f0a16" stroke-width=".12"/><path d="M-.42 -2V-1.2M0 -2V-1.2M.42 -2V-1.2M-.85 -1.2H.85" stroke="#0f0a16" stroke-width=".1" fill="none"/>';
+  return (kind === 'power' ? '<path d="' + BF_SW + '" fill="none" stroke="#2f9bff" stroke-width="1.1" stroke-linejoin="round" opacity=".35"/><path d="' + BF_SW + '" fill="none" stroke="#4db2ff" stroke-width=".55" stroke-linejoin="round" opacity=".75"/>' : '') +
+    '<path d="' + BF_SW + '" fill="' + (kind === 'power' ? '#e6f6ff' : '#d3d6dc') + '" stroke="' + (kind === 'power' ? '#7cc8ff' : '#0f0a16') + '" stroke-width=".08"/><rect x="-.55" y="-.12" width="1.1" height=".26" rx=".1" fill="' + c + '" stroke="#0f0a16" stroke-width=".06"/><rect x="-.14" y=".12" width=".28" height=".75" rx=".12" fill="' + c + '" stroke="#0f0a16" stroke-width=".06"/>';
+}
+function bfFx(f, now) {
+  const e = $('bf-fx'), key = f && !bf.ed && bfLong(f) ? bf.i : null;
+  if (key === null || bf.fxOf !== bf.g) { if (e) e.innerHTML = ''; clearTimeout(bf.fxT); bf.fxAt = null; bf.fxOf = bf.g; $('bf-board').classList.remove('fxon'); }
+  if (key === null || bf.fxAt === key) return;       // the same moment drawn again: let it finish
+  bf.fxAt = key; clearTimeout(bf.fxT);
+  const was = bf.i ? bfPos(bf.i - 1) : now, U = now[f.u], T = now[f.t], live = id => (was[id] || now[id]).m.map((m, i) => m || now[id].m[i]).filter(Boolean); if (!U || !T) return;
+  let h = '';
+  if (f.k === 'shoot') {
+    const to = live(f.t);
+    f.fx.forEach(([i, kind], n) => {
+      const a = was[f.u].m[i] || U.m[i]; if (!a || !to.length) return;
+      const near = to.slice().sort((x, y) => Math.hypot(x[0] - a[0], x[1] - a[1]) - Math.hypot(y[0] - a[0], y[1] - a[1])), z = near[n % Math.min(near.length, 5)];
+      const d = Math.hypot(z[0] - a[0], z[1] - a[1]), ang = Math.atan2(z[1] - a[1], z[0] - a[0]) * 180 / Math.PI, wait = 'animation-delay:' + (n * 67 % 260) + 'ms', r = (bf.g.units[f.u].bases[i] || .63), l = Math.max(.6, d - r);
+      h += '<g transform="translate(' + a[0].toFixed(2) + ' ' + a[1].toFixed(2) + ') rotate(' + ang.toFixed(1) + ') translate(' + r + ' 0)">';
+      if (kind === 'flame') { const L = Math.min(8, l + .6);
+        h += [['#ff5a1f', 1, .62], ['#ff9a2e', .78, .42], ['#ffe27a', .52, .22]].map(([c, s, w], k) => '<path class="fl" style="animation-delay:' + (n * 67 % 260 + k * 60) + 'ms" d="M0 0C' + L * s * .4 + ' ' + -w + ' ' + L * s * .7 + ' ' + -w * 2.6 + ' ' + L * s + ' ' + -w + 'Q' + L * s * 1.06 + ' 0 ' + L * s + ' ' + w + 'C' + L * s * .7 + ' ' + w * 2.6 + ' ' + L * s * .4 + ' ' + w + ' 0 0Z" fill="' + c + '" opacity=".8"/>').join('');
+      } else if (kind === 'laser') h += '<g class="ls" style="' + wait + '"><path d="M0 0H' + l.toFixed(2) + '" stroke="#ff3b2f" stroke-width=".42" opacity=".45" stroke-linecap="round"/><path d="M0 0H' + l.toFixed(2) + '" stroke="#ffd9d2" stroke-width=".14" stroke-linecap="round"/><circle cx="' + l.toFixed(2) + '" r=".45" fill="#ff8a6e" opacity=".8"/></g>';
+      else h += '<circle class="mz" style="' + wait + '" r=".42" fill="#ffd873"/><path class="tr" style="' + wait + '" pathLength="100" d="M0 0H' + l.toFixed(2) + '" stroke="#ffd873" stroke-width=".17" stroke-linecap="round" fill="none"/>';
+      h += '</g>';
+    });
+  } else if (f.k === 'fight') {
+    const A = live(f.u), B = live(f.t), spots = [], ks = f.fx.map(x => x.length ? x : ['blade']), swap = U.x > T.x;
+    A.flatMap(a => B.map(b => [Math.hypot(a[0] - b[0], a[1] - b[1]), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2])).sort((x, y) => x[0] - y[0]).forEach(s => { if (spots.length < 3 && spots.every(o => Math.hypot(o[1] - s[1], o[2] - s[2]) > 4.6)) spots.push(s); });
+    const most = Math.max(ks[0].length, ks[1].length); while (spots.length && spots.length < most) spots.push([0, spots[0][1] + (spots.length % 2 ? 4.6 : -4.6), spots[0][2]]);
+    const W = bf.info.board.w, H = bf.info.board.h, lim = (v, m) => Math.min(m - 2.7, Math.max(2.7, v));
+    spots.forEach((s, n) => {
+      const kinds = ks.map(k => k[n % k.length]), two = [[kinds[0], f.u[0] === 'b'], [kinds[1], f.t[0] === 'b']]; if (swap) two.reverse();
+      const wait = 'animation-delay:' + n * 110 + 'ms';
+      h += '<g transform="translate(' + lim(s[1], W).toFixed(2) + ' ' + lim(s[2], H).toFixed(2) + ')"><circle r="2.6" fill="#120c1a" opacity=".78"/>';
+      two.forEach(([k, team], j) => {
+        const S = j ? 1 : -1;
+        if (k === 'fist') h += '<g transform="translate(' + S * 1.45 + ' .75) rotate(' + S * -62 + ')"><g class="pu" style="' + wait + '">' + bfArm(k, team) + '</g></g>';
+        else h += '<g transform="translate(' + S * 1.25 + ' 1.35) rotate(' + S * -40 + ')"><g class="sw' + (j ? ' r' : '') + '" style="' + wait + '">' + bfArm(k, team) + '</g></g>';
+      });
+      h += kinds.includes('fist') ? '<g class="zp" style="' + wait + '"><circle r="2.6" fill="#bfe3ff" opacity=".35"/><path d="' + BF_ZAP + '" transform="translate(0 1.9)" fill="#f4fbff" stroke="#4db2ff" stroke-width=".22" stroke-linejoin="round"/></g>' :
+        '<path class="sp" style="' + wait + '" transform="translate(0 -.3)" d="M0 -1.1L.22 -.25L1.1 0L.22 .25L0 1.1L-.22 .25L-1.1 0L-.22 -.25Z" fill="' + (kinds.includes('power') ? '#bfe6ff' : '#ffe9a8') + '"/>';
+      h += '</g>';
+    });
+  }
+  e.innerHTML = h; $('bf-board').classList.add('fxon');
+  bf.fxT = setTimeout(() => { e.innerHTML = ''; $('bf-board').classList.remove('fxon'); }, 1450);
 }
 function bfCap() {
   const e = $('bf-cap'), g = bf.g; let t = '', s = '';
@@ -1096,7 +1153,7 @@ function bfCtl() {
       B('Move any unit anywhere', 'bfFree()') + B('Back to watching', 'bfLeave()') + '</div>';
   } else {
     const k = bfStart(), who = k < 0 ? '' : g.armies[g.starts[k][1].active];
-    h = '<div class="bfr"><input type="range" id="bf-rg" aria-label="Moment in the game" min="0" max="' + Math.max(0, g.frames.length - 1) + '" value="' + bf.i + '" oninput="bfPause();bf.i=+this.value;bfDraw()">' + B('Back', 'bfStep(-1)') + B(bf.timer ? 'Pause' : 'Play', 'bfPlay()', bf.timer ? '' : 'primary') + B('Next', 'bfStep(1)') + (who ? B('Take over ' + wgE(who) + ' from this turn', 'bfTake()', '', ' style="flex:1 0 100%"') : '') + start() + (g.record && g.frames.length ? B('Save the full record', 'bfSave()') : '') + '</div>' + (g.record && g.frames.length ? '<p class="bfn">The record lists every step, die roll, target number and rulebook page, for checking by you or another AI.</p>' : '');
+    h = '<div class="bfr"><input type="range" id="bf-rg" aria-label="Moment in the game" min="0" max="' + Math.max(0, g.frames.length - 1) + '" value="' + bf.i + '" oninput="bfPause();bf.i=+this.value;bfDraw()">' + B('Back', 'bfStep(-1)') + B(bf.timer ? 'Pause' : 'Play', 'bfPlay()', bf.timer ? '' : 'primary') + B('Next', 'bfStep(1)') + (who ? B('Take over ' + wgE(who) + ' from this turn', 'bfTake()', '', ' style="flex:1 0 100%"') : '') + start() + (g.record && g.frames.length ? B('Save a replay', 'bfReplay()') + B('Save the full record', 'bfSave()') : '') + '</div>' + (g.record && g.frames.length ? '<p class="bfn">The replay is one file that plays the battle in any browser, for sharing. The record lists every step, die roll, target number and rulebook page, for checking by you or another AI.</p>' : '');
   }
   const r = $('bf-rg'); if (r && at === 'bf-rg' && !bf.ed && g) { r.max = g.frames.length - 1; r.value = bf.i; return; }      // don't swap the slider under a finger
   e.innerHTML = h; if (at && $(at)) $(at).focus({preventScroll: true});
@@ -1107,11 +1164,32 @@ function bfStep(d) { bfPause(); bf.i = Math.max(0, Math.min(bf.g.frames.length -
 function bfPlay() {
   if (bf.timer) { bfPause(); return bfCtl(); }
   if (bf.i >= bf.g.frames.length - 1) { if (bf.mine != null && !bf.g.over) return bfTake(); bf.i = 0; }
-  bf.timer = setInterval(() => { if (bf.i < bf.g.frames.length - 1) { bf.i++; bfDraw(); return; } bfPause(); if (bf.mine != null && !bf.g.over) bfTake(); else bfCtl(); }, 750); bfDraw();
+  const next = () => { bf.timer = setTimeout(() => { if (bf.i < bf.g.frames.length - 1) { bf.i++; next(); bfDraw(); return; } bfPause(); if (bf.mine != null && !bf.g.over) bfTake(); else bfCtl(); }, bfLong(bf.g.frames[bf.i]) ? 1500 : 750); };
+  next(); bfDraw();
 }
-function bfSave() {
-  const g = bf.g, a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([g.about + g.record.join('')], {type: 'text/markdown'}));
-  a.download = 'Battle record ' + g.armies.join(' vs ') + '.md'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+function bfFile(text, type, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type}));
+  a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+function bfSave() { const g = bf.g; bfFile(g.about + g.record.join(''), 'text/markdown', 'Battle record ' + g.armies.join(' vs ') + '.md'); }
+// ---- a replay: this page's own board and moments in one file. Names and moves only, none of the numbers from the books.
+function rpCtl() {
+  const e = $('bf-ctl'), n = bf.g.frames.length - 1;
+  if (!e.dataset.on) {
+    e.dataset.on = 1; e.innerHTML = '<div class="bfr"><input type="range" id="bf-rg" aria-label="Moment in the battle" min="0" max="' + n + '" oninput="bfPause();bf.i=+this.value;bfDraw()"><button class="btn" onclick="bfStep(-1)">Back</button><button class="btn primary" id="rp-p" onclick="bfPlay()"></button><button class="btn" onclick="bfStep(1)">Next</button></div>';
+  }
+  $('bf-rg').value = bf.i; $('rp-p').textContent = bf.timer ? 'Pause' : bf.i >= n ? 'Play again' : 'Play';
+}
+function bfReplay() {
+  const g = bf.g, title = g.armies.join(' vs '), end = g.frames[g.frames.length - 1], units = {};
+  for (const id in g.units) { const u = g.units[id]; units[id] = {short: u.short, legion: u.legion, models: u.models, with: u.with, bases: u.bases, boss: u.boss, hero: u.hero}; }
+  const data = {info: {board: bf.info.board}, i: 0, ed: null, mine: null, timer: null, g: {size: g.size, armies: g.armies, frames: g.frames, starts: [[0, {units: g.starts[0][1].units.map(u => ({id: u.id, m: u.m, st: u.st, lock: u.lock}))}]], units, over: true}};
+  const fn = [bfPos, bfGround, bfDraw, bfCap, bfArm, bfFx, bfPause, bfStep, bfPlay].map(String).join('\n'), val = {bfMid, bfLive, bfLong, wgE, esc};
+  const js = 'const bf = ' + JSON.stringify(data).replace(/</g, '\\u003c') + ';\nconst $ = id => document.getElementById(id), BF_ST = ' + JSON.stringify(BF_ST) + ', BF_SW = ' + JSON.stringify(BF_SW) + ', BF_ZAP = ' + JSON.stringify(BF_ZAP) + ';\n' +
+    Object.keys(val).map(k => { const t = String(val[k]); return /^function/.test(t) ? t : 'const ' + k + ' = ' + t + ';'; }).join('\n') + '\nconst bfDown = null, bfKey = null, bfTap = () => {}, bfHit = () => null, bfOwn = () => false;\n' + fn + '\n' + String(rpCtl).replace('rpCtl', 'bfCtl') + '\nbfDraw();';
+  const css = document.querySelector('style').textContent, turns = g.frames.map(f => f.k === 'turn' ? '<h3>' + wgE(f.x) + '</h3>' : '<p>' + wgE(f.x) + '</p>').join('');
+  bfFile('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Battle replay: ' + wgE(title) + '</title><style>' + css + '\n.rp{max-width:560px;margin:0 auto;padding:14px 14px 30px}.rp h1{margin:0 0 2px}.rp .bfn{margin:0 0 14px}@media(min-width:700px){.rp{max-width:min(560px,calc((100vh - 270px)*.75))}}.bfl{pointer-events:none}<' + '/style></head><body><div class="rp"><h1>' + wgE(title) + '</h1><p class="bfn">Horus Heresy, about ' + g.size.toLocaleString('en-US') + ' points a side</p>' +
+    '<noscript><p>This preview can\'t play the battle. Open the file in Chrome, Safari or another browser to watch it. What happened, step by step:</p>' + turns + '</noscript><div class="bfsc" id="bf-sc"></div><div class="bfb" id="bf-board"></div><div class="bfcap" id="bf-cap" aria-live="polite"></div><div id="bf-ctl"></div></div><script>\n' + js + '\n<' + '/script></body></html>\n', 'text/html', 'Battle replay ' + title + '.html');
 }
 function bfTake() {
   bfPause(); const k = bfStart(); if (k < 0) return; const s = bf.g.starts[k];
