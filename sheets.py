@@ -12,7 +12,7 @@ STATS = ["M", "WS", "BS", "S", "T", "W", "I", "A", "LD", "CL", "WP", "IN", "SAV"
 FIX = {"SAY": "SAV", "s": "S", "w": "W", "ws": "WS", "l": "I", "1": "I", "|": "I", "lN": "IN", "ID": "LD", "Ws": "WS", "Bs": "BS", "bs": "BS", "SAv": "SAV", "a": "A", "WF": "WP", "Cl": "CL", "CI": "CL", "Ld": "LD", "Wil": "WP", "Int": "IN", "Sv": "SAV", "Inv": "INV"}
 
 
-VERSION = 4         # raise it when the parser improves: every book is then read again
+VERSION = 5         # raise it when the parser improves: every book is then read again
 
 
 def read_words(pdf, limits=None, total=0, tick=lambda done: None):
@@ -93,8 +93,8 @@ NUMS = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "
 
 
 def cell(v):
-    v = str(v).strip().replace("O", "0").replace("l", "1").replace("\u2013", "-").replace("\u2014", "-")
-    v = re.sub(r"^S(?=\+|$)", "5", v)
+    v = str(v).strip().lstrip(".").replace("O", "0").replace("l", "1").replace("\u2013", "-").replace("\u2014", "-")
+    v = re.sub(r"^[Ss](?=\+|$)", "5", v)
     m = re.fullmatch(r"\+?(\d{1,2})\+?|-", v)
     return v if m else ""
 
@@ -127,8 +127,9 @@ def stat_table(rs):
                 for w in vals:
                     c = (w[0] + w[2]) / 2
                     k = min(pos, key=lambda q: abs(pos[q] - c))
-                    if abs(pos[k] - c) < 13 and cell(w[4]):
-                        st[STATS[k]] = cell(w[4])
+                    v = "10" if STATS[k] in ("LD", "CL", "WP", "IN") and w[4] in ("ro", "W", "ID") else cell(w[4])       # how the scan reads a 10 now and then
+                    if abs(pos[k] - c) < 13 and v:
+                        st[STATS[k]] = v
                 if len(st) >= 7:
                     out.append({"name": tidy(above + " " + name) if above else name, "stats": st})
                     above = ""

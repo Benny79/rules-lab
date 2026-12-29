@@ -502,8 +502,35 @@ RULE = re.compile(r"(breaching|rending|critical hit|shred|poisoned|heavy|ordnanc
                   r"aflame|power hungry|conduit|macro-auspex|shield-breaker|thunderstrike)\b\s*(?:\(?([^(),]*?)(?:\)|(?=\s+[A-Z][a-z]{3})|$|,))?", re.I)
 SILENT = {"barrage", "skyfire", "rapid tracking", "combi", "pistol"}
 DONE = {"breaching", "rending", "critical hit", "shred", "poisoned", "heavy", "ordnance", "impact", "deflagrate", "reaping blow", "limited", "blast", "template", "armourbane",
-        "armour-breaker", "melta", "overload", "detonation", "shot selector"}
+        "armour-breaker", "melta", "overload", "detonation", "shot selector", "shock"}
 CHARS = {"IM", "AM", "SM", "RS", "FP", "AP", "D", "R", "A", "S", "I"}
+
+
+def mount(name):
+    """Where a vehicle carries a weapon -> (kind, the arcs it is printed with), or None"""
+    m = re.match(r"\W*(Hull|Dorsal|Sponson|Turret|Pintle|Centreline|Co-?axial)\s*(?:\(([^)]*)\))?\s*Mounted", tidy(name), re.I)
+    if not m:
+        return None
+    kind = m[1].lower().replace("-", "")
+    if kind == "coaxial":
+        return kind, m[2] or ""
+    arcs = {x for x in ("Front", "Rear", "Left", "Right") if x.lower() in (m[2] or "").lower()}
+    return kind, arcs | {"Left", "Right"} if "side" in (m[2] or "").lower() else arcs
+
+
+def bears(w, arc):
+    """How many copies of a weapon can fire at a target in these arcs. arc is None when nobody looks at facings (the simulator)."""
+    n = w["count"]
+    if arc is None or not w.get("mount"):
+        return n
+    kind, own = w["mount"]
+    if kind == "sponson":
+        return n if own & arc else 0 if own else (n + 1) // 2 * ("L" in arc) + n // 2 * ("R" in arc)
+    if kind == "centreline":
+        return n if "Centre" in arc else 0
+    if kind == "dorsal" and "Near" in arc:
+        return 0
+    return n if kind in ("turret", "pintle") or not own or own & arc else 0
 
 
 def weapon_rules(special):
@@ -519,6 +546,8 @@ def weapon_rules(special):
             out[k] = int(n[0].replace("S", "5")) if n else 3
         elif k == "template":
             out[k] = 2 if "hell" in v.lower() else 1
+        elif k == "shock":      # the statuses it causes, by their number on the Vehicle Damage Table
+            out[k] = {i for i, x in enumerate(("stun", "pin", "suppress")) if x in v.lower()} or {0}
         else:
             n = re.search(r"\d+|S", v)
             out[k] = int(n[0].replace("S", "5")) if n else 0
@@ -658,17 +687,23 @@ def fighter(cat, card):
                 if rs or ms:
                     alts.append({"name": nice(rows[0]["name"]) if len(cat.weapon(name, card["bid"], card["page"])) > 1 else nice(MOUNT.sub("", tidy(name))), "ranged": rs, "melee": ms, "pistol": any("pistol" in p["rules"] for p in rs)})
             if alts:
-                weapons[k] = {"alts": alts, "count": 1}
+                weapons[k] = {"alts": alts, "count": 1, "mount": mount(name) if veh else None}
             elif "ymira class stasis bomb" in low:
                 extra.add("stasis")
             elif not KNOWN.search(name):
                 skipped.add("%s (no numbers found for it)" % nice(name)[:40])
-            for sh, a in (("flare shield", "flare"), ("ion shield", "ion")):
+            for sh, a in (("flare shield", "flare"), ("ion shield", "ion"), ("ionic flare shield", "ion")):
                 if sh in low:
                     extra.add(a)
+            if "ion gauntlet shield" in low:
+                inv_m = min(inv_m, 5)
+        for w in weapons.values():
+            if w["mount"] and w["mount"][0] == "coaxial":       # fires where the weapon it is linked to fires
+                k = next((x for x in g["raw"] if key(MOUNT.sub("", tidy(x))) == key(w["mount"][1])), None)
+                w["mount"] = mount(k) if k else None
         num = lambda f, d=0: to_int(st.get(f), d)
         walker, knight = "walker" in kind, veh and "knight" in kind
-        groups.append({"n": g["n"], "name": t["name"], "veh": veh, "fights": not veh or knight, "flare": "flare" in extra, "ion": "ion" in extra, "hard": walker or "automata" in kind,
+        groups.append({"n": g["n"], "name": t["name"], "veh": veh, "fights": not veh or knight, "tough": "super-heavy" in kind, "flare": "flare" in extra, "ion": "ion" in extra, "hard": walker or "automata" in kind, "kind_": kind,
                        "M": num("M"), "WS": num("WS", 1), "BS": num("BS"), "S": num("S"), "T": num("T"), "W": num("HP" if veh else "W", 1), "I": num("I", 1), "A": num("A"),
                        "Sv": num("SAV", 7) or 7, "inv_s": inv_s, "inv_m": inv_m, "F": num("F"), "Sd": num("Sd"), "R": num("R"),
                        "bulk": to_int(rules.get("bulky"), 1), "fp": max(1, to_int(rules.get("firing protocols"), 1)), "all": veh or walker,
@@ -685,10 +720,11 @@ def fighter(cat, card):
 
 class Side:
     """One unit in one battle. The first groups die first, so ordinary models go before specialists and leaders."""
-    __slots__ = ("u", "n", "hurt", "status", "used", "die")
+    __slots__ = ("u", "n", "hurt", "status", "used", "die", "glances", "shock")
 
     def __init__(self, u):
         self.u, self.n, self.hurt, self.status, self.used, self.die = u, [g["n"] for g in u["groups"]], 0, set(), {}, u.get("die", d6)
+        self.glances, self.shock = [], set()
 
     def alive(self):
         return sum(self.n)
@@ -831,6 +867,16 @@ def can_use(p, foe, ctx, melee):
     return p["lo"] <= ctx["dist"] <= p["R"] and (not ctx["volley"] or p["assault"] or ctx["g"]["implacable"] and "heavy" not in p["rules"] and "ordnance" not in p["rules"])
 
 
+def armour_save(f, ctx, melee):
+    """The Invulnerable Save of a vehicle. An ion shield is 5+ in front and 6+ elsewhere; ctx["ion"] is what rotating it changed."""
+    if melee:
+        return f["inv_m"]
+    if not f["ion"] or ctx.get("burst"):        # an explosion is no Shooting Attack
+        return f["inv_s"]
+    v = (5 if ctx["face"] == "F" else 6) - (ctx.get("ion", 0) if ctx["face"] == "F" else 0)
+    return min(f["inv_s"], v if v <= 6 else 7)
+
+
 def value(q, g, foe, ctx, melee):
     """Average models' worth of damage by one model with this profile; used only to choose the weapon."""
     r, i = q["rules"], foe.front()
@@ -858,7 +904,8 @@ def value(q, g, foe, ctx, melee):
         close = "melta" in r and ctx["dist"] <= r["melta"]
         if ("armourbane" in r or close) and not f["flare"]:
             pen, gl = min(1, pen + gl), 0
-        return n * ph * (pen * min(f["W"], q["D"] * (2 if close else 1)) + gl * .3) / f["W"]
+        inv = armour_save(f, ctx, melee)
+        return n * ph * (pen * min(f["W"], q["D"] * (2 if close else 1)) + gl * .3) / f["W"] * ((inv - 1) / 6 if inv < 7 else 1)
     wn = wound_need(q["S"], foe.most("T"))
     if "poisoned" in r:
         wn = min(wn, 6 if f["hard"] else r["poisoned"])
@@ -898,11 +945,19 @@ def choose(g, gi, foe, ctx, melee, side):
     f = "melee" if melee else "ranged"
     c = []
     for w in g["weapons"]:
-        a = [best(x[f], g, gi, foe, ctx, melee, side, x) + (x["pistol"],) for x in w["alts"] if x[f]]
+        n, light, cx = w["count"], None, ctx
+        if g["veh"] and not melee:
+            n = bears(w, ctx.get("arc"))
+            side_arm = bool(w.get("mount")) and w["mount"][0] in ("pintle", "sponson")      # always Defensive Weapons; others are with S 6 or less (Rulebook 218)
+            if ctx.get("defensive"):
+                light = lambda p: side_arm or p["S"] <= 6
+            if ctx["volley"]:           # a pintle weapon has the Assault Trait, and so has every Defensive Weapon of a Knight
+                light, cx = lambda p: p["assault"] or bool(w.get("mount")) and w["mount"][0] == "pintle" or g["fights"] and (side_arm or p["S"] <= 6), dict(ctx, volley=False)
+        a = [best(x[f] if light is None else [p for p in x[f] if light(p)], g, gi, foe, cx, melee, side, x) + (x["pistol"],) for x in w["alts"] if x[f]] if n else []
         if a:
             v, ps, pis = max(a, key=lambda y: y[0])
             if ps:
-                c.append((v, ps, pis, w["count"]))
+                c.append((v, ps, pis, n))
     if melee:
         if not c or max(c, key=lambda y: y[0])[0] <= 0:
             v, ps = best(BASIC["melee"], g, gi, foe, ctx, True, side, BASIC)
@@ -965,6 +1020,8 @@ def hit_rolls(q, tests, g, foe, ctx, melee, own, tally):
                 seen.append(x)
             if x <= over:
                 mis += 1
+            if x >= 5 and "shock" in r and (f0["veh"] or "walker" in f0["kind_"]):
+                foe.shock |= r["shock"]
             if rolls is not None:
                 rolls.append(int(x >= need))
             if x >= need:
@@ -990,33 +1047,95 @@ def resolve(S, AP, D, r, plain, crits, rends, foe, ctx, melee, tally, note=True)
     dealt, die, guard_die = 0, ctx["die"], foe.die       # the shooter rolls to wound, the target rolls its saves
     f0 = foe.u["groups"][foe.front()]
     if f0["veh"]:
-        av = f0["R"] if melee else f0[ctx["face"]]
+        av, log, ev = f0["R"] if melee else f0[ctx["face"]], ctx.get("log"), ctx.get("ev")
         close = not melee and "melta" in r and ctx["dist"] <= r["melta"]
         bane = ("armourbane" in r or close) and not f0["flare"]
-        inv = f0["inv_m"] if melee else min(f0["inv_s"], (5 if ctx["face"] == "F" else 6) if f0["ion"] else 7)
+        inv, cov, seen, pens, gl = armour_save(f0, ctx, melee), 7, [], [], 0
+        if not melee and ctx["cover"]:
+            cov = ctx["cover"] if isinstance(ctx["cover"], int) else ctx["cover"](foe) or 7
+        need = min(inv, cov)
         for k in range(plain + crits + rends):
+            x = die()
+            seen.append(x)
+            if x + S > av or x + S == av and bane:
+                pens.append(D + (1 if plain <= k < plain + crits else 0))
+            else:
+                gl += x + S == av
+                if ev is not None and x + S < av:
+                    ev.append((foe, foe.slot(foe.front()), "b"))
+        tally["wounds"] += len(pens)
+        if log and seen:
+            log("Armour Penetration Tests: S %d against %s Armour %d%s. Rolled %s = %d Penetrating Hit%s, %d Glancing Hit%s" % (S, {"F": "Front", "Sd": "Side", "R": "Rear"}["R" if melee or f0["fights"] and ctx["face"] == "Sd" else ctx["face"]], av,
+                ", equal counts as penetrating" if bane else "", dice(seen), len(pens), "" if len(pens) == 1 else "s", gl, "" if gl == 1 else "s"), 220)
+        foe.glances += [inv if f0["ion"] else 7] * gl       # rolled for at the very end, see wear()
+        for dmg in pens:
             if foe.alive() <= 0:
                 break
-            x = die() + S
-            if x < av or x == av and not bane:
-                if x == av and not (inv <= 6 and guard_die() >= inv):
-                    tally["glances"] = tally.get("glances", 0) + 1
-                    s = (die() - 1) // 2
-                    if s in foe.status:
-                        dealt += foe.lose(1)
-                    foe.status.add(s)
-                continue
-            tally["wounds"] += 1
-            if inv <= 6 and guard_die() >= inv:
-                continue
-            dmg = D + (1 if plain <= k < plain + crits else 0)
-            if "armour-breaker" in r and die() >= r["armour-breaker"]:
-                dmg += 1
+            said = "Penetrating Hit (Damage %d) on %s with %d of %d Hull Points left: " % (dmg, foe.name(foe.front()) if hasattr(foe, "name") else f0["name"], f0["W"] - foe.hurt, f0["W"]) if log else ""
+            if need <= 6:
+                x = guard_die()
+                said += "%s Save %d+, rolled %d" % ("Invulnerable" if need == inv else "Cover", need, x) if log else ""
+                if x >= need:
+                    if ev is not None:
+                        ev.append((foe, foe.slot(foe.front()), "i" if need == inv else "c"))
+                    if log:
+                        log("Saves: " + said + ", saved", 250)
+                    continue
+                said += ", failed. "
+            if "armour-breaker" in r:
+                x = die()
+                dmg += x >= r["armour-breaker"]
+                said += "Armour-breaker %d+, rolled %d. " % (r["armour-breaker"], x) if log else ""
+            if close:
+                dmg *= 2
+            if f0["ew"]:
+                dmg = max(1, dmg - f0["ew"])
             tally["unsaved"] += 1
-            dealt += foe.lose(dmg * (2 if close else 1))
+            n = foe.lose(dmg)
+            dealt += n
+            if log:
+                log("Saves: " + said + "%d Hull Point%s lost%s" % (n, "" if n == 1 else "s", "" if foe.alive() else ", Removed as a Casualty"), 250)
         tally["damage"] += dealt
         return dealt
     return saves(wound_rolls(S, AP, D, r, plain, crits, rends, foe, ctx, melee, tally), r, foe, ctx, melee, tally)
+
+
+TABLE = ("Impaired Sensors: Stunned", "Broken Motors: Pinned", "Weapons Damaged: Suppressed")
+
+
+def wear(foe, die=d6, log=None):
+    """The end of an attack on a vehicle (Step 11, or Step 10 of an Initiative Step): one roll on the Vehicle Damage Table for each
+    Glancing Hit, and what Shock causes. -> Hull Points lost"""
+    gl, shock, lost = foe.glances, foe.shock, 0
+    foe.glances, foe.shock = [], set()
+    f = foe.u["groups"][foe.front()]
+    if foe.alive() <= 0:
+        return 0
+    for inv in gl if f["veh"] else ():
+        if inv <= 6:
+            x = foe.die()
+            if x >= inv:
+                if log:
+                    log("Glancing Hit: Invulnerable Save %d+, rolled %d, discarded" % (inv, x), 221)
+                continue
+        if f["tough"]:
+            lost += foe.lose(1)
+            if log:
+                log("Glancing Hit on a Super-heavy: no roll, 1 Hull Point lost", 223)
+        else:
+            x = die()
+            s = (x - 1) // 2
+            if s in foe.status:
+                lost += foe.lose(1)
+            if log:
+                log("Glancing Hit, Vehicle Damage Table: rolled %d, %s%s" % (x, TABLE[s], ". It already has that Status, so 1 Hull Point is lost" if s in foe.status else ""), 221)
+            foe.status.add(s)
+        if foe.alive() <= 0:
+            return lost
+    if shock - foe.status and log:
+        log("Shock: a Hit Test of 5 or 6 before modifiers, so the target gets the Status %s" % " and ".join(TABLE[i].split(": ")[1] for i in sorted(shock - foe.status)), 336)
+    foe.status |= shock
+    return lost
 
 
 def wound_rolls(S, AP, D, r, plain, crits, rends, foe, ctx, melee, tally):
@@ -1112,10 +1231,10 @@ def shoot(me, foe, ctx, stats):
     total, own, plan = 0, {"mis": []}, []
     ctx = dict(ctx, volley=ctx.get("volley", False), die=me.die)
     who = ctx.get("who")            # on a board: [(group, models, distance)], only those that can reach
-    for gi, n, dist in who if who is not None else [(i, n, ctx["dist"]) for i, n in enumerate(me.n)]:
+    for gi, n, dist, *face in who if who is not None else [(i, n, ctx["dist"]) for i, n in enumerate(me.n)]:
         g = me.u["groups"][gi]
         if n:
-            c = dict(ctx, g=g, gi=gi, dist=dist, snap=ctx.get("snap", False) or ctx["volley"] and not g["firestorm"])
+            c = dict(ctx, g=g, gi=gi, dist=dist, face=face[0] if face else ctx["face"], snap=ctx.get("snap", False) or ctx["volley"] and not g["firestorm"])
             for q, label, copies in choose(g, gi, foe, c, False, me):
                 plan.append((g, gi, n * copies, q, label, c))
     spent = set()
@@ -1129,7 +1248,7 @@ def shoot(me, foe, ctx, stats):
             ctx["log"]("Fire Group: %d x %s (%s), Firepower %d each, S %d, AP %s, Damage %d%s" % (n, label, g["name"], q["n"], q["S"], q["AP"] if q["AP"] < 99 else "-", q["D"], names(q["rules"])), 248)
         if ctx.get("used") is not None:
             c = dict(c, rolls=[])
-            ctx["used"].append((gi, c["dist"], q["p"].get("look", "tracer"), q["n"], c["rolls"]))
+            ctx["used"].append((gi, c["dist"], q["p"].get("look", "tracer"), q["n"], c["rolls"], c["face"]))
         total += strike(q, n * q["n"], g, foe, c, False, own, tab(stats, ("ranged", label)))
     for q, n in own["mis"]:                          # an overloaded weapon turns on its own unit
         if me.alive() > 0:
@@ -1139,8 +1258,9 @@ def shoot(me, foe, ctx, stats):
                 ctx["log"]("Overload: %d Misfire%s hit the shooting unit itself" % (n, "" if n == 1 else "s"), None)
             face = min(("F", "Sd", "R"), key=lambda k: f[k])
             resolve(q["S"], q["AP"], q["D"], q["rules"], n, 0, 0, me, dict(ctx, face=face, cover=0, foe_t=None), False, t)
+            t["damage"] += wear(me, me.die, ctx.get("log"))
             stats["own"] = stats.get("own", 0) + t["damage"]
-    return total
+    return total + wear(foe, me.die, ctx.get("log"))
 
 
 def words(x):
@@ -1196,6 +1316,8 @@ def brawl(a, b, charged, sa, sb, slow=(False, False), hook=None, after=None, log
                 log("Strike Group: %d Engaged %s with %s, %d attacks" % (n, g["name"], label, n * q["n"]), 267)
             if foe.u["groups"][foe.front()]["veh"]:
                 out[who] += strike(q, n * q["n"], g, foe, c, True, {"mis": []}, tab((sa, sb)[who], ("melee", label)))
+                if miss:
+                    miss[who] += c["rolls"].count(0)
             else:
                 todo.append((who, g, q, label, c, hit_rolls(q, n * q["n"], g, foe, c, True, {"mis": []}, tab((sa, sb)[who], ("melee", label)))))
                 if miss:
@@ -1207,6 +1329,8 @@ def brawl(a, b, charged, sa, sb, slow=(False, False), hook=None, after=None, log
         for who, g, q, label, c, w in todo:
             if w and (b, a)[who].alive() > 0:
                 out[who] += saves(w, q["rules"], (b, a)[who], c, True, tab((sa, sb)[who], ("melee", label)))
+        for w, (me, foe) in enumerate(((a, b), (b, a))):
+            out[w] += wear(foe, me.die, log)
         if after:
             after(init)
     return out
