@@ -577,7 +577,10 @@ def profile(p, cat=None):
         q["R"] = 8 if rg == "Template" else to_int(rg.split("-")[-1])
         if rg == "Template":
             r.setdefault("template", 1)
-        q["FP"], q["S"] = max(1, to_int(p["FP"], 1)), to_int(p["RS"])
+        m = re.fullmatch(r"(\d?)D([36])", str(p["FP"]).strip(), re.I)
+        if m:           # rolled for each weapon when it fires; the average decides which weapon is worth using
+            q["roll"] = (int(m[1] or 1), int(m[2]))
+        q["FP"], q["S"] = q["roll"][0] * (q["roll"][1] + 1) // 2 if m else max(1, to_int(p["FP"], 1)), to_int(p["RS"])
         return q if q["R"] and q["S"] else None
     q["IM"], q["AM"], q["SM"] = p["IM"], p["AM"], p["SM"]
     return q
@@ -848,7 +851,7 @@ def ready_plain(p, g, ctx, melee, name=""):
         return q
     imp = (list(r.get("impact", ())) + g["impact"]) if ctx["charged"] else []
     bump = lambda k: 1 if any(x in imp for x in k) else 0
-    mod = lambda v, base: base if v in ("A", "S", "I") else base + int(v) if v[0] in "+-" else int(v)
+    mod = lambda v, base: base if v in ("A", "S", "I") else base * int(v[1:]) if v[0] == "x" else base + int(v) if v[0] in "+-" else int(v)
     q["n"] = max(1, mod(p["AM"], g["A"]) + bump(("A", "AM")) + (max(g["reap"], r.get("reaping blow", 0)) if ctx["outnumbered"] else 0))
     q["S"] = max(1, mod(p["SM"], g["S"]) + bump(("S", "SM")))
     q["I"] = max(1, mod(p["IM"], g["I"]) + bump(("I", "IM")))
@@ -1244,12 +1247,15 @@ def shoot(me, foe, ctx, stats):
         if "limited" in q["rules"] and (gi, id(q["p"])) not in spent:
             spent.add((gi, id(q["p"])))
             me.used[(gi, id(q["p"]))] = me.used.get((gi, id(q["p"])), 0) + 1
+        tests, dice = n * q["n"], q["p"].get("roll")
+        if dice:
+            tests += sum(1 + int((me.die() - 1) // (6 // dice[1])) for _ in range(n * dice[0])) - n * q["p"]["FP"]
         if ctx.get("log"):
-            ctx["log"]("Fire Group: %d x %s (%s), Firepower %d each, S %d, AP %s, Damage %d%s" % (n, label, g["name"], q["n"], q["S"], q["AP"] if q["AP"] < 99 else "-", q["D"], names(q["rules"])), 248)
+            ctx["log"]("Fire Group: %d x %s (%s), Firepower %s, S %d, AP %s, Damage %d%s" % (n, label, g["name"], "%sD%d each, %d in all" % (dice[0] if dice[0] > 1 else "", dice[1], tests) if dice else "%d each" % q["n"], q["S"], q["AP"] if q["AP"] < 99 else "-", q["D"], names(q["rules"])), 248)
         if ctx.get("used") is not None:
             c = dict(c, rolls=[])
             ctx["used"].append((gi, c["dist"], q["p"].get("look", "tracer"), q["n"], c["rolls"], c["face"]))
-        total += strike(q, n * q["n"], g, foe, c, False, own, tab(stats, ("ranged", label)))
+        total += strike(q, max(1, tests), g, foe, c, False, own, tab(stats, ("ranged", label)))
     for q, n in own["mis"]:                          # an overloaded weapon turns on its own unit
         if me.alive() > 0:
             f = me.u["groups"][me.front()]
