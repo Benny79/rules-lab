@@ -1143,11 +1143,11 @@ async function bfDrop(id, x, y) {
 }
 function bfStay() { const e = bf.ed, o = e.base.units.find(u => u.id === e.sel); bfDrop(e.sel, o.x, o.y); }
 const bfOwn = id => bf.ed.free || +(id[0] === 'b') === bf.ed.st.active;
-function bfHit(ev) {      // the unit under a finger: its name, or the closest model within reach of a fingertip
-  const l = ev.target.closest && ev.target.closest('.bfl'); if (l) return l.dataset.id; if (!bf.g) return null;
+function bfHit(ev) {      // the unit under a finger: the model it is on, else the name it is on, else the closest model within a fingertip
+  const l = ev.target.closest && ev.target.closest('.bfl'); if (!bf.g) return null;
   const box = $('bf-board').getBoundingClientRect(), k = bf.info.board.w / box.width, x = (ev.clientX - box.left) * k, y = (ev.clientY - box.top) * k, p = bfPos(); let best = null, d = 13 * k;
   for (const id in p) p[id].m.forEach((q, i) => { if (!q) return; const e = Math.hypot(q[0] - x, q[1] - y) - bf.g.units[id].bases[i]; if (e < d) { d = e; best = id; } });
-  return best;
+  return l && d > 0 ? l.dataset.id : best;
 }
 function bfDown(ev) {
   const id = bfHit(ev), e = bf.ed, el = this; if (!id || ev.button) return;
