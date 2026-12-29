@@ -109,7 +109,7 @@
   #bf-mo circle{stroke:#0f0a16;stroke-width:.14;transition:transform .35s,opacity .35s}#bf-mo .d{stroke:none;fill:#1b1424}#bf-mo .h{fill:#ffe08a;stroke-width:.12}#bf-mo .gone{opacity:0}#bf-mo .now .b{stroke:var(--text);stroke-width:.26}#bf-mo .aim .b{stroke:#ff5a4a;stroke-width:.4}#bf-mo .may .b{stroke:var(--red);stroke-width:.24}#bf-mo .done{opacity:.75}#bf-mo .drag circle{transition:none}
   .bfl{position:absolute;transform:translate(-50%,0);background:none;border:0;padding:1px 3px;white-space:nowrap;font:600 11px/1.15 system-ui,sans-serif;color:var(--text);text-shadow:0 0 3px #1b1424,0 0 3px #1b1424,0 0 3px #1b1424;transition:left .35s,top .35s;-webkit-tap-highlight-color:transparent}.bfl.up{transform:translate(-50%,-100%)}.bfl.le{transform:none}.bfl.le.up{transform:translate(0,-100%)}.bfl.ri{transform:translate(-100%,0)}.bfl.ri.up{transform:translate(-100%,-100%)}.bfl i{color:var(--amber);font-style:normal}.bfl.drag{transition:none}.bfl.can{cursor:grab}
   .bfcap{min-height:46px;padding:9px 2px 4px;font-size:16px;line-height:1.35}.bfcap small{display:block;color:var(--dim);font-size:14px}
-  .bfr{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bfr .btn{flex:1 1 auto;min-height:46px;font-size:15px;font-weight:600}.bfr input[type=range]{flex:1 0 100%;accent-color:#9d8bb0;min-height:30px;margin:0}.bfr label{flex:1 0 100%;display:flex;gap:9px;align-items:center;min-height:36px;font-size:15px}.bfr input[type=checkbox]{width:20px;height:20px;accent-color:#9d8bb0}
+  .bfn{margin:8px 0 0;font-size:.85rem;color:var(--dim)}.bfr{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bfr .btn{flex:1 1 auto;min-height:46px;font-size:15px;font-weight:600}.bfr input[type=range]{flex:1 0 100%;accent-color:#9d8bb0;min-height:30px;margin:0}.bfr label{flex:1 0 100%;display:flex;gap:9px;align-items:center;min-height:36px;font-size:15px}.bfr input[type=checkbox]{width:20px;height:20px;accent-color:#9d8bb0}
   .bfp .dmg{font-size:15.5px}.bfp p{margin:4px 0 8px;font-size:15px}.bfi{border-bottom:1px solid var(--line)}.bfi summary{min-height:46px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:16.5px;cursor:pointer;list-style:none}.bfi summary::-webkit-details-marker{display:none}.bfi summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--dim)}.bfi[open] summary::after{content:"\2212"}
   .bfx{padding:10px 0 14px;border-top:1px solid #3a2d48}.bfx b{font-size:15.5px}.bfx p{margin:3px 0 8px;color:var(--dim);font-size:14.5px}.bfx .bt{display:flex;flex-wrap:wrap;gap:8px}.bfx .btn{min-height:42px;font-size:14.5px}
   @media(max-width:440px){.tab{padding:8px 6px 9px;font-size:14.5px}h1{font-size:23px!important}}
@@ -1096,7 +1096,7 @@ function bfCtl() {
       B('Move any unit anywhere', 'bfFree()') + B('Back to watching', 'bfLeave()') + '</div>';
   } else {
     const k = bfStart(), who = k < 0 ? '' : g.armies[g.starts[k][1].active];
-    h = '<div class="bfr"><input type="range" id="bf-rg" aria-label="Moment in the game" min="0" max="' + Math.max(0, g.frames.length - 1) + '" value="' + bf.i + '" oninput="bfPause();bf.i=+this.value;bfDraw()">' + B('Back', 'bfStep(-1)') + B(bf.timer ? 'Pause' : 'Play', 'bfPlay()', bf.timer ? '' : 'primary') + B('Next', 'bfStep(1)') + (who ? B('Take over ' + wgE(who) + ' from this turn', 'bfTake()', '', ' style="flex:1 0 100%"') : '') + start() + '</div>';
+    h = '<div class="bfr"><input type="range" id="bf-rg" aria-label="Moment in the game" min="0" max="' + Math.max(0, g.frames.length - 1) + '" value="' + bf.i + '" oninput="bfPause();bf.i=+this.value;bfDraw()">' + B('Back', 'bfStep(-1)') + B(bf.timer ? 'Pause' : 'Play', 'bfPlay()', bf.timer ? '' : 'primary') + B('Next', 'bfStep(1)') + (who ? B('Take over ' + wgE(who) + ' from this turn', 'bfTake()', '', ' style="flex:1 0 100%"') : '') + start() + (g.record && g.frames.length ? B('Save the full record', 'bfSave()') : '') + '</div>' + (g.record && g.frames.length ? '<p class="bfn">The record lists every step, die roll, target number and rulebook page, for checking by you or another AI.</p>' : '');
   }
   const r = $('bf-rg'); if (r && at === 'bf-rg' && !bf.ed && g) { r.max = g.frames.length - 1; r.value = bf.i; return; }      // don't swap the slider under a finger
   e.innerHTML = h; if (at && $(at)) $(at).focus({preventScroll: true});
@@ -1109,15 +1109,19 @@ function bfPlay() {
   if (bf.i >= bf.g.frames.length - 1) { if (bf.mine != null && !bf.g.over) return bfTake(); bf.i = 0; }
   bf.timer = setInterval(() => { if (bf.i < bf.g.frames.length - 1) { bf.i++; bfDraw(); return; } bfPause(); if (bf.mine != null && !bf.g.over) bfTake(); else bfCtl(); }, 750); bfDraw();
 }
+function bfSave() {
+  const g = bf.g, a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([g.about + g.record.join('')], {type: 'text/markdown'}));
+  a.download = 'Battle record ' + g.armies.join(' vs ') + '.md'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
 function bfTake() {
   bfPause(); const k = bfStart(); if (k < 0) return; const s = bf.g.starts[k];
-  bf.g.frames.length = Math.min(bf.g.frames.length, Math.max(s[0], 0)); bf.g.starts.length = k + 1; bf.g.over = false; bf.i = Math.max(0, bf.g.frames.length - 1);
+  bf.g.frames.length = Math.min(bf.g.frames.length, Math.max(s[0], 0)); bf.g.starts.length = k + 1; if (bf.g.record) bf.g.record.length = Math.min(bf.g.record.length, k + 1); bf.g.over = false; bf.i = Math.max(0, bf.g.frames.length - 1);
   bf.mine = s[1].active; bf.ed = {st: wgClone(s[1]), base: wgClone(s[1]), moves: [], from: {}, sel: null, look: null}; bfDraw();
 }
 function bfLeave() { bf.ed = null; bf.mine = null; bf.msg = ''; if (!bf.g.frames.length) bf.g = null; bfDraw(); }
 function bfFree() {
   const e = bf.ed; if (!e.free && e.moves.length) bfUndo(true);
-  e.free = !e.free; e.sel = e.look = null; e.base = wgClone(e.st); bfDraw();
+  e.free = !e.free; e.hand = true; e.sel = e.look = null; e.base = wgClone(e.st); bfDraw();
 }
 function bfUndo(all) {
   const e = bf.ed, m = all ? [] : e.moves.slice(0, -1); e.st = wgClone(e.base); e.from = {}; e.moves = m; e.sel = e.look = null;
@@ -1189,6 +1193,7 @@ async function bfGo(only) {
   if (!d) return bfDraw();
   const off = g.frames.length; if (!off) g.starts = [[0, e.base]]; else g.starts[g.starts.length - 1][1] = e.base;      // the game so far stays, the new part follows it
   d.starts.slice(1).forEach(s => g.starts.push([s[0] + off, s[1]])); g.frames = g.frames.concat(d.frames); g.over = d.over; g.state = d.state;
+  if (g.record && d.record) { const n = d.record.slice(1); if (e.hand && n.length) n[0] = '\n(Units were put in place by hand before this turn.)\n' + n[0]; g.record = g.record.concat(n); }
   if (off) g.frames[off].c = Object.assign(Object.fromEntries(e.base.units.map(u => [u.id, [u.x, u.y, bfLive(u.m).length, 0, u.st.map(s => s === 'stunned' ? 't' : s[0]).join(''), u.lock || '', u.m]])), g.frames[off].c);
   bf.ed = null; bf.i = off; bfDraw(); bfPlay();
 }

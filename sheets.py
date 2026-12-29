@@ -12,7 +12,7 @@ STATS = ["M", "WS", "BS", "S", "T", "W", "I", "A", "LD", "CL", "WP", "IN", "SAV"
 FIX = {"SAY": "SAV", "s": "S", "w": "W", "ws": "WS", "l": "I", "1": "I", "|": "I", "lN": "IN", "ID": "LD", "Ws": "WS", "Bs": "BS", "bs": "BS", "SAv": "SAV", "a": "A", "WF": "WP", "Cl": "CL", "CI": "CL", "Ld": "LD", "Wil": "WP", "Int": "IN", "Sv": "SAV", "Inv": "INV"}
 
 
-VERSION = 2         # raise it when the parser improves: every book is then read again
+VERSION = 3         # raise it when the parser improves: every book is then read again
 
 
 def read_words(pdf, limits=None, total=0, tick=lambda done: None):
@@ -202,6 +202,8 @@ def trim(t):
 
 def composition(t):
     """'1 SERGEANT, 9 LEGIONARIES' -> [(1, 'SERGEANT'), (9, 'LEGIONARIES')]"""
+    t = re.sub(r"\b[A-Za-z']*[A-Z]{3}[A-Za-z']*|\bREcoN\b", lambda m: m[0].upper(), t)        # fIREDRAKE
+    t = re.sub(r"(^|,)\s*[Il|](?= [A-Z]{2})", r"\1 1", re.sub(r"(^|,)\s*[Il]O(?= [A-Z]{2})", r"\1 10", t))        # a scanned 1 is often an I
     return [(int(n), tidy(x).strip(" ,.")) for n, x in re.findall(r"(\d{1,2})\s+([A-Z][A-Z' \-]+?)(?=,|\s+AND\s+\d|$)", t)]
 
 
@@ -221,7 +223,7 @@ def unit_page(page):
         return None
     pts = re.search(r"(\d{2,4})\s*Points", " ".join(text(r) for r in rs[max(0, ci - 4):ci + 3]))
     k = ci + 1
-    comp = re.sub(r"\s*\d{2,4}\s*Points.*", "", comp.split(":", 1)[-1]).strip()
+    comp = re.sub(r"\s*(?:\d{2,4}|no)\s*Points.*", "", re.split(r"UNIT COMPOS\w*\W*", comp, maxsplit=1)[-1]).strip()
     while k < len(rs) and k < ci + 3 and re.fullmatch(r"[A-Z0-9 ,'\-]{4,}(?:\s*\d{2,4} Points)?", text(rs[k])) and not text(rs[k]).startswith("M "):
         comp += " " + re.sub(r"\s*\d{2,4}\s*Points.*", "", text(rs[k]))
         k += 1

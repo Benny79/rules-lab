@@ -907,16 +907,25 @@ def choose(g, gi, foe, ctx, melee, side):
     return [(q, l, 1) for q, l in c[0][1]] if c[0][0] > 0 else []
 
 
+def dice(xs):
+    return " ".join(map(str, xs))
+
+
 def strike(q, tests, g, foe, ctx, melee, own, tally):
     """All attacks with one profile by one group. tests = number of hit rolls (or templates)."""
     if tests <= 0 or foe.alive() <= 0:
         return 0
-    r, die = q["rules"], ctx["die"]
+    h = hit_rolls(q, tests, g, foe, ctx, melee, own, tally)
+    return resolve(q["S"], q["AP"], q["D"], q["rules"], *h, foe, dict(ctx, g=g), melee, tally)
+
+
+def hit_rolls(q, tests, g, foe, ctx, melee, own, tally):
+    """-> (plain, critical, rending) hits"""
+    r, die, log, seen = q["rules"], ctx["die"], ctx.get("log"), []
     f0 = foe.u["groups"][foe.front()]
-    veh = f0["veh"]
     crit, rend = r.get("critical hit", 7), r.get("rending", 7)
     if melee:
-        need = melee_need(q.get("WS", g["WS"]), 1 if not f0["fights"] else foe.most("WS"))
+        need = melee_need(q.get("WS", g["WS"]), 1 if not f0["fights"] else ctx.get("foe_ws") or foe.most("WS"))
     else:
         need, c2 = hit_need(q.get("BS", g["BS"]), ctx["snap"])
         crit = min(crit, c2)
@@ -924,14 +933,19 @@ def strike(q, tests, g, foe, ctx, melee, own, tally):
     per = marker("blast", r["blast"], foe.alive(), ctx) if "blast" in r else 1
     plain = crits = rends = 0
     if "template" in r:
-        plain = tests * marker("template", r["template"], foe.alive(), ctx)
+        each = ctx["flames"](ctx["gi"], r["template"], q["n"]) if ctx.get("flames") else None      # on a board every model lays its own template
+        plain = sum(each) if each is not None else tests * marker("template", r["template"], foe.alive(), ctx)
         if over:
             mis = sum(1 for _ in range(tests) if die() <= over)
+        if log:
+            log("Hits: no Hit Tests, a Template each%s = %d Hits" % ("" if each is None else " (models under each: %s)" % dice(each), plain), 194)
     elif need == 0:
         crits = tests * per
     elif need <= 6:
         for _ in range(tests):
             x = die()
+            if log:
+                seen.append(x)
             if x <= over:
                 mis += 1
             if x >= need:
@@ -941,16 +955,19 @@ def strike(q, tests, g, foe, ctx, melee, own, tally):
                     rends += per
                 else:
                     plain += per
+    if log and "template" not in r:
+        how = "WS %d against WS %d" % (q.get("WS", g["WS"]), 1 if not f0["fights"] else ctx.get("foe_ws") or foe.most("WS")) if melee else "BS %d%s" % (q.get("BS", g["BS"]), ", Snap Shots" if ctx["snap"] else "")
+        log("Hit Tests: %s, %s. Rolled %s = %d Hit%s%s" % (how, "automatic" if need == 0 else "can't hit" if need > 6 else "need %d+" % need, dice(seen) or "nothing", plain + crits + rends, "" if plain + crits + rends == 1 else "s",
+            (", %d of them Critical" % crits if crits else "") + (", %d of them Rending" % rends if rends else "") + (", %d under each marker" % per if per > 1 else "") + (", %d Misfire" % mis if mis else "")), 195 if melee else 194)
     tally["attacks"] += tests
     tally["hits"] += plain + crits + rends
-    dealt = resolve(q["S"], q["AP"], q["D"], r, plain, crits, rends, foe, ctx, melee, tally)
     if mis:
         own["mis"].append((q, mis))
-    return dealt
+    return plain, crits, rends
 
 
 def resolve(S, AP, D, r, plain, crits, rends, foe, ctx, melee, tally, note=True):
-    """Wound rolls, saves and damage, or armour penetration against a vehicle."""
+    """Wound Tests, saves and damage, or armour penetration against a vehicle."""
     dealt, die, guard_die = 0, ctx["die"], foe.die       # the shooter rolls to wound, the target rolls its saves
     f0 = foe.u["groups"][foe.front()]
     if f0["veh"]:
@@ -980,38 +997,84 @@ def resolve(S, AP, D, r, plain, crits, rends, foe, ctx, melee, tally, note=True)
             dealt += foe.lose(dmg * (2 if close else 1))
         tally["damage"] += dealt
         return dealt
-    wn = wound_need(S, foe.most("T"))
+    return saves(wound_rolls(S, AP, D, r, plain, crits, rends, foe, ctx, melee, tally), r, foe, ctx, melee, tally)
+
+
+def wound_rolls(S, AP, D, r, plain, crits, rends, foe, ctx, melee, tally):
+    """-> the wounds as (AP, damage), the unmodified ones first: a changed wound goes to a group of its own that is resolved after them"""
+    die, log, f0 = ctx["die"], ctx.get("log"), foe.u["groups"][foe.front()]
+    T = ctx.get("foe_t") or foe.most("T")
+    wn = wound_need(S, T)
     if "poisoned" in r:
         wn = min(wn, 6 if f0["hard"] else r["poisoned"])
+    hate = melee and any(h in f0.get("kind", "") for h in ctx.get("g", {}).get("hate", ()))
     breach, shred = r.get("breaching", 5 if "shot selector" in r else 7), r.get("shred", 7)
-    unsaved = 0
+    seen, out, special = [], [], []
     for k in range(plain + crits + rends):
         x = die() if k < plain else 6
-        if k < plain and x < wn:
-            continue
-        tally["wounds"] += 1
+        if k < plain:
+            seen.append(x)
+            if x == 1 or x + (1 if hate else 0) < wn:
+                continue
+        ap = 2 if x >= breach and AP > 2 else AP
+        dmg = D + (1 if x >= shred else 0) + (1 if plain <= k < plain + crits else 0)
+        (out if ap == AP and dmg == D else special).append((ap, dmg))
+    tally["wounds"] += len(out) + len(special)
+    if log and plain + crits + rends:
+        log("Wound Tests: S %d against T %d, %s%s. Rolled %s%s = %d wound%s%s" % (S, T, "can't wound" if wn > 6 else "need %d+" % wn, ", +1 for Hatred" if hate else "", dice(seen) or "nothing", " and %d automatic" % (crits + rends) if crits + rends else "", len(out) + len(special),
+            "" if len(out) + len(special) == 1 else "s", ", %d changed by %s" % (len(special), " and ".join([w for w, y in (("Breaching %d+ (AP 2)" % breach, breach <= 6), ("Shred %d+ (+1 Damage)" % shred, shred <= 6), ("a Critical Hit (+1 Damage)", crits)) if y])) if special else ""), 197)
+    return out + special
+
+
+def saves(wounds, r, foe, ctx, melee, tally):
+    """One wound at a time on the Target Model the owner picked, until it is gone; then the next."""
+    dealt, unsaved, guard_die, log = 0, 0, foe.die, ctx.get("log")
+    for ap, dmg in wounds:
         i = foe.front()
         if i < 0:
+            if log:
+                log("The remaining wounds are lost: nobody is left", 250)
             break
         g = foe.u["groups"][i]
-        ap = 2 if x >= breach and AP > 2 else AP
-        need = min(g["Sv"] if ap > g["Sv"] else 7, g["inv_m" if melee else "inv_s"])
+        arm, inv, cov = g["Sv"] if ap > g["Sv"] else 7, g["inv_m" if melee else "inv_s"], 7
         if not melee and ctx["cover"]:
-            need = min(need, ctx["cover"] if isinstance(ctx["cover"], int) else ctx["cover"](foe) or 7)
-        if need <= 6 and guard_die() >= need:
-            continue
-        guard = g["fnp"] if melee else min(g["fnp"], g["shroud"])
-        if guard <= 6 and guard_die() >= guard:
-            continue
+            cov = ctx["cover"] if isinstance(ctx["cover"], int) else ctx["cover"](foe) or 7
+        need = min(arm, inv, cov)
+        kind = "Armour" if need == arm else "Invulnerable" if need == inv else "Cover"
+        said = "wound (AP %s, Damage %d) on %s with %d of %d Wounds left: " % (ap if ap < 99 else "-", dmg, foe.name(i) if hasattr(foe, "name") else g["name"], g["W"] - foe.hurt, g["W"]) if log else ""
+        if need <= 6:
+            x = guard_die()
+            said += "%s Save %d+, rolled %d" % (kind, need, x) if log else ""
+            if x >= need:
+                if log:
+                    log("Saves: " + said + ", saved", 250)
+                continue
+            said += ", failed. " if log else ""
+        elif log:
+            said += "no save possible. "
+        shroud = 7 if melee or ctx.get("bare") else g["shroud"]
+        guard = min(g["fnp"], shroud)
+        if guard <= 6:
+            x = guard_die()
+            said += "%s %d+, rolled %d. " % ("Shrouded" if shroud < g["fnp"] else "Feel No Pain", guard, x) if log else ""
+            if x >= guard:
+                if log:
+                    log("Saves: " + said + "Discarded", 250)
+                continue
         unsaved += 1
-        dmg = D + (1 if x >= shred else 0) + (1 if plain <= k < plain + crits else 0)
         if g["ew"]:
             dmg = max(1, dmg - g["ew"])
-        dealt += foe.lose(dmg)
+        n = foe.n[i]
+        got = foe.lose(dmg)
+        dealt += got
+        if log:
+            log("Saves: " + said + ("Removed as a Casualty" if foe.n[i] < n else "%d Wound%s lost" % (got, "" if got == 1 else "s")), 250)
     tally["unsaved"] += unsaved
     tally["damage"] += dealt
     if unsaved and "deflagrate" in r and foe.alive() > 0:
-        dealt += resolve(r["deflagrate"], 99, 1, {}, unsaved, 0, 0, foe, ctx, melee, tally)
+        if log:
+            log("Deflagrate: %d more Hit%s at S %d" % (unsaved, "" if unsaved == 1 else "s", r["deflagrate"]), 329)
+        dealt += resolve(r["deflagrate"], 99, 1, {}, unsaved, 0, 0, foe, dict(ctx, foe_t=None), melee, tally)
     return dealt
 
 
@@ -1029,7 +1092,7 @@ def shoot(me, foe, ctx, stats):
     for gi, n, dist in who if who is not None else [(i, n, ctx["dist"]) for i, n in enumerate(me.n)]:
         g = me.u["groups"][gi]
         if n:
-            c = dict(ctx, g=g, dist=dist, snap=ctx.get("snap", False) or ctx["volley"] and not g["firestorm"])
+            c = dict(ctx, g=g, gi=gi, dist=dist, snap=ctx.get("snap", False) or ctx["volley"] and not g["firestorm"])
             for q, label, copies in choose(g, gi, foe, c, False, me):
                 plan.append((g, gi, n * copies, q, label, c))
     spent = set()
@@ -1039,42 +1102,83 @@ def shoot(me, foe, ctx, stats):
         if "limited" in q["rules"] and (gi, id(q["p"])) not in spent:
             spent.add((gi, id(q["p"])))
             me.used[(gi, id(q["p"]))] = me.used.get((gi, id(q["p"])), 0) + 1
+        if ctx.get("log"):
+            ctx["log"]("Fire Group: %d x %s (%s), Firepower %d each, S %d, AP %s, Damage %d%s" % (n, label, g["name"], q["n"], q["S"], q["AP"] if q["AP"] < 99 else "-", q["D"], names(q["rules"])), 248)
         total += strike(q, n * q["n"], g, foe, c, False, own, tab(stats, ("ranged", label)))
     for q, n in own["mis"]:                          # an overloaded weapon turns on its own unit
         if me.alive() > 0:
             f = me.u["groups"][me.front()]
             t = dict(attacks=0, hits=0, wounds=0, unsaved=0, damage=0)
+            if ctx.get("log"):
+                ctx["log"]("Overload: %d Misfire%s hit the shooting unit itself" % (n, "" if n == 1 else "s"), None)
             face = min(("F", "Sd", "R"), key=lambda k: f[k])
-            resolve(q["S"], q["AP"], q["D"], q["rules"], n, 0, 0, me, dict(ctx, face=face, cover=0), False, t)
+            resolve(q["S"], q["AP"], q["D"], q["rules"], n, 0, 0, me, dict(ctx, face=face, cover=0, foe_t=None), False, t)
             stats["own"] = stats.get("own", 0) + t["damage"]
     return total
 
 
-def brawl(a, b, charged, sa, sb, slow=(False, False), reach=None):
-    """One round of combat in initiative order: models killed before their step do not strike.
-    slow = a side with a status, which always strikes at step 1. reach = how many models of each group can strike."""
-    steps = []
+def words(x):
+    """Capitals at the start of each word, also after a bracket."""
+    return re.sub(r"(^|[ (-])([a-z])", lambda m: m[1] + m[2].upper(), x)
+
+
+def names(rules):
+    """The special rules of a weapon in words, for the record."""
+    x = ["%s%s" % (words(k), "" if v is True or v in ((), [], "", 0) else " (%s)" % (", ".join(map(str, v)) if isinstance(v, (list, tuple)) else v)) for k, v in rules.items() if k not in ("pistol",)]
+    return "; " + ", ".join(x) if x else ""
+
+
+def brawl(a, b, charged, sa, sb, slow=(False, False), hook=None, after=None, log=None):
+    """One round of combat, Initiative Step by Initiative Step: models killed in an earlier step do not strike, both sides of one step do.
+    slow = a side with a status, which always strikes at step 1. On a board, hook(step, [groups that strike, per side]) piles them in and
+    says how many of each can strike, and after(step) takes the dead off."""
+    steps, out, start = [], [0, 0], (list(a.n), list(b.n))
     for who, me, foe in ((0, a, b), (1, b, a)):
         for gi, (g, n) in enumerate(zip(me.u["groups"], me.n)):
             if n and g["fights"]:
-                ctx = {"charged": charged == who, "outnumbered": foe.bulk() > me.bulk(), "dist": 0, "g": g, "still": False, "face": "R", "cover": 0, "clump": 3, "volley": False, "die": me.die}
+                ctx = {"charged": charged == who, "outnumbered": foe.bulk() > me.bulk(), "dist": 0, "g": g, "still": False, "face": "R", "cover": 0, "clump": 3, "volley": False, "die": me.die, "log": log}
                 for q, label, _ in choose(g, gi, foe, ctx, True, me):
                     steps.append((1 if slow[who] else q["I"], who, gi, g, q, label, ctx))
     for i, who, gi, g, q, label, ctx in steps:
         (sa, sb)[who].setdefault("init", {}).setdefault(label, set()).add(i)
-    out = [0, 0]
-    start = (list(a.n), list(b.n))
+        if log:
+            log("Declare Weapons: %d x %s with %s, Combat Initiative %d%s, %d Attack%s each, S %d, AP %s, Damage %d%s" % ((a, b)[who].n[gi], g["name"], label, i, " (set to 1 by a Status)" if slow[who] else "", q["n"], "" if q["n"] == 1 else "s", q["S"], q["AP"] if q["AP"] < 99 else "-", q["D"], names(q["rules"])), 264)
     dreams = [(1, w, gi, g) for w, u in ((0, a), (1, b)) for gi, g in enumerate(u.u["groups"]) if g["dreams"] and u.n[gi]]
     for init in sorted({s[0] for s in steps} | {1 for _ in dreams}, reverse=True):
-        now = [(s, min((a, b)[s[1]].n[s[2]], reach[s[1]][s[2]]) if reach else (a, b)[s[1]].n[s[2]]) for s in steps if s[0] == init]        # same step: both sides strike
+        if not a.alive() and not b.alive() or not (a.alive() and b.alive()) and not (init == 1 and dreams):
+            break
+        mine = [s for s in steps if s[0] == init]
+        near = hook(init, [{s[2] for s in mine if s[1] == w} for w in (0, 1)]) if hook else None
+        now = [(s, min((a, b)[s[1]].n[s[2]], near[s[1]][s[2]]) if near else (a, b)[s[1]].n[s[2]]) for s in mine]        # same step: both sides strike
         for _, who, gi, g in dreams if init == 1 else ():                       # one attack for each model lost in the steps before this one
-            ctx = {"charged": False, "outnumbered": False, "dist": 0, "g": g, "still": False, "face": "R", "cover": 0, "clump": 3, "volley": False, "die": (a, b)[who].die}
+            ctx = {"charged": False, "outnumbered": False, "dist": 0, "g": g, "still": False, "face": "R", "cover": 0, "clump": 3, "volley": False, "die": (a, b)[who].die, "log": log}
             now.append(((1, who, gi, g, ready(dict(g["dreams"], fx=[]), dict(g, reap=0), ctx, True), "Death strike", ctx), start[who][gi] - (a, b)[who].n[gi]))
             (sa, sb)[who].setdefault("init", {})["Death strike"] = {1}
-        for (_, who, gi, g, q, label, ctx), n in now:
+        now = [(s, n) for s, n in now if n and (b, a)[s[1]].alive() > 0]
+        fixed = [dict(foe_ws=x.most("WS"), foe_t=x.most("T")) if x.alive() else {} for x in (b, a)]     # nobody leaves before the step is over
+        big = [(b, a)[w].bulk() > (a, b)[w].bulk() for w in (0, 1)]
+        todo = []
+        for (_, who, gi, g, q, label, ctx), n in now:                           # every Hit Test, then every Wound Test, then the saves
             foe = (b, a)[who]
-            if n and foe.alive() > 0:
-                out[who] += strike(q, n * q["n"], g, foe, ctx, True, {"mis": []}, tab((sa, sb)[who], ("melee", label)))
+            if ctx["outnumbered"] != big[who] and label != "Death strike":
+                ctx = dict(ctx, outnumbered=big[who])
+                q = ready(q["p"], g, ctx, True)
+            c = dict(ctx, **fixed[who])
+            if log:
+                log("Strike Group: %d Engaged %s with %s, %d attacks" % (n, g["name"], label, n * q["n"]), 267)
+            if foe.u["groups"][foe.front()]["veh"]:
+                out[who] += strike(q, n * q["n"], g, foe, c, True, {"mis": []}, tab((sa, sb)[who], ("melee", label)))
+            else:
+                todo.append((who, g, q, label, c, hit_rolls(q, n * q["n"], g, foe, c, True, {"mis": []}, tab((sa, sb)[who], ("melee", label)))))
+        for k, (who, g, q, label, c, h) in enumerate(todo):
+            if log and sum(h):
+                log("For %s with %s:" % (g["name"], label), 268)
+            todo[k] = (who, g, q, label, c, wound_rolls(q["S"], q["AP"], q["D"], q["rules"], *h, (b, a)[who], c, True, tab((sa, sb)[who], ("melee", label))))
+        for who, g, q, label, c, w in todo:
+            if w and (b, a)[who].alive() > 0:
+                out[who] += saves(w, q["rules"], (b, a)[who], c, True, tab((sa, sb)[who], ("melee", label)))
+        if after:
+            after(init)
     return out
 
 
