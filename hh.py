@@ -78,6 +78,14 @@ class Catalogue:
         self.fill_stats()
         self.cache = {}
 
+    def printed(self, bid, page):
+        """The number printed on a page; the file itself counts its cover too."""
+        try:
+            return page - int(self.books[bid].get("front") or 0)
+        except (KeyError, TypeError, ValueError):
+            return page
+
+
     def fill_stats(self):
         """The Astartes and Hereticus books share their unit pages: a number lost in one scan is read from the other."""
         by = collections.defaultdict(list)
@@ -483,7 +491,7 @@ def loadout(cat, bid, u, build):
     left = [o["text"] for o in u["options"] if not o["ok"] and len(re.findall(r"[a-z]{3}", o["text"])) > 6 and "Access Points" not in o["text"]]
     if any(not t["n"] for t in u["types"]) and len(u["types"]) > 1:
         notes.append("This page has more than one kind of model without a printed count each. Set how many of each you have; the points for swapping one kind for another are not added.")
-    return {"title": heading(u["title"]), "page": u["page"], "bid": bid, "vehicle": u["vehicle"], "points": base + cost, "types": types,
+    return {"title": heading(u["title"]), "page": u["page"], "printed": cat.printed(bid, u["page"]), "bid": bid, "vehicle": u["vehicle"], "points": base + cost, "types": types,
             "options": show, "groups": gs, "bad": bad, "notes": notes, "left_out": left, "build": {"counts": counts, "picks": done, "stats": over}, "extra": u["extra"],
             "buy": [c["label"] for o in opts for c in o["choices"]]}
 
@@ -612,7 +620,7 @@ def fighter(cat, card):
         st = t["stats"]
         lost = [f for f in t["lost"] if f not in st]
         if lost:
-            raise Bad("%s: the scan of page %d lost %s for %s. Fill it in on the unit card." % (card["title"], card["page"], ", ".join({"SAV": "Sv", "Sd": "Side"}.get(f, f) for f in lost), t["name"]))
+            raise Bad("%s: the scan of page %d lost %s for %s. Fill it in on the unit card." % (card["title"], card["printed"], ", ".join({"SAV": "Sv", "Sd": "Side"}.get(f, f) for f in lost), t["name"]))
         veh = card["vehicle"]
         kind = t["type"].lower()
         rules = {}
@@ -741,6 +749,8 @@ def wound_need(s, t):
 
 def marker(kind, size, n, ctx):
     """How many models of n are under a template or blast marker. The player says how many a small one catches."""
+    if ctx.get("mark"):             # on a board the models themselves are counted
+        return max(1, min(n, ctx["mark"](kind, size)))
     c = ctx["clump"]
     if kind == "template":
         c = c * 2 if size > 1 else c
@@ -987,7 +997,7 @@ def resolve(S, AP, D, r, plain, crits, rends, foe, ctx, melee, tally, note=True)
         ap = 2 if x >= breach and AP > 2 else AP
         need = min(g["Sv"] if ap > g["Sv"] else 7, g["inv_m" if melee else "inv_s"])
         if not melee and ctx["cover"]:
-            need = min(need, ctx["cover"])
+            need = min(need, ctx["cover"] if isinstance(ctx["cover"], int) else ctx["cover"](foe) or 7)
         if need <= 6 and guard_die() >= need:
             continue
         guard = g["fnp"] if melee else min(g["fnp"], g["shroud"])
@@ -1015,15 +1025,19 @@ def shoot(me, foe, ctx, stats):
     """One Shooting Attack or Volley Attack by the whole unit."""
     total, own, plan = 0, {"mis": []}, []
     ctx = dict(ctx, volley=ctx.get("volley", False), die=me.die)
-    for gi, (g, n) in enumerate(zip(me.u["groups"], me.n)):
+    who = ctx.get("who")            # on a board: [(group, models, distance)], only those that can reach
+    for gi, n, dist in who if who is not None else [(i, n, ctx["dist"]) for i, n in enumerate(me.n)]:
+        g = me.u["groups"][gi]
         if n:
-            c = dict(ctx, g=g, snap=ctx.get("snap", False) or ctx["volley"] and not g["firestorm"])
+            c = dict(ctx, g=g, dist=dist, snap=ctx.get("snap", False) or ctx["volley"] and not g["firestorm"])
             for q, label, copies in choose(g, gi, foe, c, False, me):
                 plan.append((g, gi, n * copies, q, label, c))
+    spent = set()
     for g, gi, n, q, label, c in plan:
         if foe.alive() <= 0:
             break
-        if "limited" in q["rules"]:
+        if "limited" in q["rules"] and (gi, id(q["p"])) not in spent:
+            spent.add((gi, id(q["p"])))
             me.used[(gi, id(q["p"]))] = me.used.get((gi, id(q["p"])), 0) + 1
         total += strike(q, n * q["n"], g, foe, c, False, own, tab(stats, ("ranged", label)))
     for q, n in own["mis"]:                          # an overloaded weapon turns on its own unit
@@ -1036,9 +1050,9 @@ def shoot(me, foe, ctx, stats):
     return total
 
 
-def brawl(a, b, charged, sa, sb, slow=(False, False)):
+def brawl(a, b, charged, sa, sb, slow=(False, False), reach=None):
     """One round of combat in initiative order: models killed before their step do not strike.
-    slow = a side with a status, which always strikes at step 1."""
+    slow = a side with a status, which always strikes at step 1. reach = how many models of each group can strike."""
     steps = []
     for who, me, foe in ((0, a, b), (1, b, a)):
         for gi, (g, n) in enumerate(zip(me.u["groups"], me.n)):
@@ -1052,7 +1066,7 @@ def brawl(a, b, charged, sa, sb, slow=(False, False)):
     start = (list(a.n), list(b.n))
     dreams = [(1, w, gi, g) for w, u in ((0, a), (1, b)) for gi, g in enumerate(u.u["groups"]) if g["dreams"] and u.n[gi]]
     for init in sorted({s[0] for s in steps} | {1 for _ in dreams}, reverse=True):
-        now = [(s, (a, b)[s[1]].n[s[2]]) for s in steps if s[0] == init]        # same step: both sides strike
+        now = [(s, min((a, b)[s[1]].n[s[2]], reach[s[1]][s[2]]) if reach else (a, b)[s[1]].n[s[2]]) for s in steps if s[0] == init]        # same step: both sides strike
         for _, who, gi, g in dreams if init == 1 else ():                       # one attack for each model lost in the steps before this one
             ctx = {"charged": False, "outnumbered": False, "dist": 0, "g": g, "still": False, "face": "R", "cover": 0, "clump": 3, "volley": False, "die": (a, b)[who].die}
             now.append(((1, who, gi, g, ready(dict(g["dreams"], fx=[]), dict(g, reap=0), ctx, True), "Death strike", ctx), start[who][gi] - (a, b)[who].n[gi]))
@@ -1264,5 +1278,5 @@ def unit_card(cat, d):
 
 
 def unit_list(cat, gid):
-    return [{"bid": bid, "i": i, "gid": gid, "name": heading(u["title"]), "page": u["page"], "faction": u.get("faction", ""), "check": []}
+    return [{"bid": bid, "i": i, "gid": gid, "name": heading(u["title"]), "page": u["page"], "printed": cat.printed(bid, u["page"]), "faction": u.get("faction", ""), "check": []}
             for bid, b in cat.books.items() for i, u in enumerate(b["units"])]

@@ -106,9 +106,8 @@
   .bfs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin-bottom:10px}.bfs span{color:var(--dim);font-size:14px}.bfs select,.bfp select{width:100%;min-width:0;min-height:44px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);font:inherit;font-size:16px;font-weight:600}.bfs #bf-size{grid-column:1/-1;color:var(--text)}.bfp select{color:var(--text)}
   .bfsc{display:flex;justify-content:space-between;align-items:baseline;font:700 19px/1.1 var(--h);margin:0 0 6px;gap:8px}.bfsc b{font-size:34px}.bfsc span:nth-child(2){color:var(--dim);font-size:17px}
   .bfb{position:relative;width:100%;aspect-ratio:36/48;background:#231a2e;border:1px solid var(--line);border-radius:6px;overflow:hidden;user-select:none;-webkit-user-select:none;container-type:inline-size}.bfb svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-  .bft{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #0f0a16;box-shadow:0 0 0 1px currentColor;background:var(--a);padding:0;font:700 17px/1 var(--h);color:#1b1424;display:grid;place-items:center;transition:left .35s,top .35s,width .35s,height .35s;-webkit-tap-highlight-color:transparent;cursor:default}
-  .bft.t1{background:var(--b)}.bft::after{content:"";position:absolute;inset:-9px;border-radius:50%}.bft small{position:absolute;top:calc(100% + 1px);left:50%;transform:translateX(-50%);white-space:nowrap;font:600 11px/1.15 system-ui,sans-serif;color:var(--text);text-shadow:0 0 3px #1b1424,0 0 3px #1b1424,0 0 3px #1b1424;pointer-events:none}.bft.up small{top:auto;bottom:calc(100% + 1px)}.bft.le small{left:0;transform:none}.bft.ri small{left:auto;right:0;transform:none}.bft small i{color:var(--amber);font-style:normal}
-  .bft.now{z-index:3;box-shadow:0 0 0 3px var(--text)}.bft.can{touch-action:none;cursor:grab}.bft.done{opacity:.75}.bft.drag{transition:none;cursor:grabbing;z-index:4}.bft.aim{box-shadow:0 0 0 4px var(--red)}.bft.may{box-shadow:0 0 0 2px var(--red);cursor:pointer}
+  #bf-mo circle{stroke:#0f0a16;stroke-width:.14;transition:transform .35s,opacity .35s}#bf-mo .d{stroke:none;fill:#1b1424}#bf-mo .h{fill:#ffe08a;stroke-width:.12}#bf-mo .gone{opacity:0}#bf-mo .now .b{stroke:var(--text);stroke-width:.26}#bf-mo .aim .b{stroke:#ff5a4a;stroke-width:.4}#bf-mo .may .b{stroke:var(--red);stroke-width:.24}#bf-mo .done{opacity:.75}#bf-mo .drag circle{transition:none}
+  .bfl{position:absolute;transform:translate(-50%,0);background:none;border:0;padding:1px 3px;white-space:nowrap;font:600 11px/1.15 system-ui,sans-serif;color:var(--text);text-shadow:0 0 3px #1b1424,0 0 3px #1b1424,0 0 3px #1b1424;transition:left .35s,top .35s;-webkit-tap-highlight-color:transparent}.bfl.up{transform:translate(-50%,-100%)}.bfl.le{transform:none}.bfl.le.up{transform:translate(0,-100%)}.bfl.ri{transform:translate(-100%,0)}.bfl.ri.up{transform:translate(-100%,-100%)}.bfl i{color:var(--amber);font-style:normal}.bfl.drag{transition:none}.bfl.can{cursor:grab}
   .bfcap{min-height:46px;padding:9px 2px 4px;font-size:16px;line-height:1.35}.bfcap small{display:block;color:var(--dim);font-size:14px}
   .bfr{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bfr .btn{flex:1 1 auto;min-height:46px;font-size:15px;font-weight:600}.bfr input[type=range]{flex:1 0 100%;accent-color:#9d8bb0;min-height:30px;margin:0}.bfr label{flex:1 0 100%;display:flex;gap:9px;align-items:center;min-height:36px;font-size:15px}.bfr input[type=checkbox]{width:20px;height:20px;accent-color:#9d8bb0}
   .bfp .dmg{font-size:15.5px}.bfp p{margin:4px 0 8px;font-size:15px}.bfi{border-bottom:1px solid var(--line)}.bfi summary{min-height:46px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:16.5px;cursor:pointer;list-style:none}.bfi summary::-webkit-details-marker{display:none}.bfi summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--dim)}.bfi[open] summary::after{content:"\2212"}
@@ -377,14 +376,14 @@ function hhUnit(s) {
   if (!u || !u.hh || !c) h += '<div class="ftmsg" id="wg-wait-' + s + '">' + (u && u.hh ? 'Reading the page...' : hhWait()) + '</div>';
   else if (c.error) h += '<div class="note warn">' + wgE(c.error) + '</div>';
   else {
-    h += '<div class="it" style="margin-top:10px">' + wgE(c.title) + ' <span class="ftmsg">' + c.points + ' points</span> ' + '<span class="ftmsg">page ' + c.page + '</span></div>';
+    h += '<div class="it" style="margin-top:10px">' + wgE(c.title) + ' <span class="ftmsg">' + c.points + ' points</span> ' + '<span class="ftmsg">page ' + (c.printed || c.page) + '</span></div>';
     if (c.bad.length) h += '<div class="note warn">Taken off again, because the page does not allow it: ' + wgE(c.bad.join('; ')) + '</div>';
     c.notes.forEach(n => { h += '<div class="note">' + wgE(n) + '</div>'; });
     c.types.forEach((t, i) => {
       h += '<div class="ftreq" style="margin-top:10px"><div class="row" style="margin-top:0;align-items:center"><span class="it" style="flex:1 1 120px">' + wgE(t.name) + '</span>' +
         (t.max > t.min ? '<label>How many<input type="number" inputmode="numeric" min="' + t.min + '" max="' + t.max + '" value="' + t.n + '" style="width:64px" onchange="hhCount(' + q + ',' + i + ',this.value)"></label>' : '<span class="ftmsg">' + t.n + '</span>') + '</div>' +
         '<div class="ftmsg">' + ['M', 'WS', 'BS', 'S', 'T', 'W', 'I', 'A', 'F', 'Sd', 'R', 'HP', 'SAV', 'INV'].filter(k => t.stats[k] && !t.lost.includes(k)).map(k => (HH_ST[k] || k) + '&nbsp;' + wgE(t.stats[k])).join(' &middot; ') + '</div>' +
-        (t.lost.length ? '<div class="note warn">The scan lost ' + (t.lost.length > 1 ? 'these numbers' : 'this number') + '. Type what page ' + c.page + ' says' + (t.lost.includes('M') ? ' (0 for a dash)' : '') + (window.RULES_ONLINE ? '' : ', and it is kept for next time') + ':</div><div class="row">' + t.lost.map(k => '<label>' + (HH_ST[k] || k) + '<input inputmode="numeric" style="width:58px" value="' + wgE(t.stats[k] || '') + '" onchange="hhStat(' + q + ',' + i + ',\'' + k + '\',this.value)"></label>').join('') + '</div>' : '') + '</div>';
+        (t.lost.length ? '<div class="note warn">The scan lost ' + (t.lost.length > 1 ? 'these numbers' : 'this number') + '. Type what page ' + (c.printed || c.page) + ' says' + (t.lost.includes('M') ? ' (0 for a dash)' : '') + (window.RULES_ONLINE ? '' : ', and it is kept for next time') + ':</div><div class="row">' + t.lost.map(k => '<label>' + (HH_ST[k] || k) + '<input inputmode="numeric" style="width:58px" value="' + wgE(t.stats[k] || '') + '" onchange="hhStat(' + q + ',' + i + ',\'' + k + '\',this.value)"></label>').join('') + '</div>' : '') + '</div>';
     });
     const opts = c.options.map(o => {
       const sel = (cur, n) => '<select style="flex:1 1 150px;min-width:0" aria-label="' + wgE(o.text) + '" onchange="hhPick(' + q + ',\'' + o.id + '\',' + (cur == null ? 'null' : cur) + ',this.value===\'\'?null:+this.value,' + n + ')"><option value="">' + (cur == null && o.picks.length ? 'Add another...' : 'None') + '</option>' +
@@ -450,7 +449,7 @@ function wgPickers() {
   ['a', 'b'].forEach(s => {
     const ae = $('wg-army-' + s), want = known.has(wgArmyOf(s)) ? wgArmyOf(s) : '';
     put(ae, armies); if (document.activeElement !== ae) ae.value = want;
-    const [bid, fac] = want.split('|'), row = x => opt('x' + x[1], x[0].name + ' (' + (want ? '' : names[x[0].bid] + ' ') + 'p.' + x[0].page + ')' + (x[0].check.length ? ' - check' : ''));
+    const [bid, fac] = want.split('|'), row = x => opt('x' + x[1], x[0].name + ' (' + (want ? '' : names[x[0].bid] + ' ') + 'p.' + (x[0].printed || x[0].page) + ')' + (x[0].check.length ? ' - check' : ''));
     const saved = lib.filter(x => !want || want === 'saved' || !x[0].army || x[0].army === want || x[0].army.split('|')[0] === want);
     const l = want === 'saved' ? [] : ex.filter(x => !want || x[0].bid === bid);
     let h = opt('', 'Load a unit...') + grp('Saved', saved.map(x => opt('u' + x[1], x[0].name)));
@@ -684,7 +683,8 @@ function wgOpen(id) {
   if (wg.open === id) { wg.open = null; wg.full = null; $('wg-book').innerHTML = ''; wgList(); return; }
   wg.open = id; $('wg-book').innerHTML = ''; delete $('wg-book').dataset.id; wgList(); wgBook().then(() => $('wg-book').scrollIntoView({behavior: 'smooth'}));
 }
-const wgPg = (id, n) => '<button class="listen" style="margin:0 4px 0 0" onclick="wgPage(\'' + id + '\',' + Number(n) + ')">p. ' + Number(n) + '</button>';
+const wgP = (bid, p) => Number(p) - (((wg.state && wg.state.books || []).find(b => b.id === bid) || {}).front || 0);      // the number printed on the page, not the file's own count
+const wgPg = (id, n) => '<button class="listen" style="margin:0 4px 0 0" onclick="wgPage(\'' + id + '\',' + Number(n) + ')">p. ' + wgP(id, n) + '</button>';
 async function wgBook() {
   const id = wg.open, r = await api('/api/book/' + id);
   if (r.status === 404) { wg.open = null; $('wg-book').innerHTML = ''; return; }
@@ -703,7 +703,7 @@ async function wgBook() {
   }
   const N = d.notes, iss = N.issues || [], us = N.units || [], put = (el, h) => { if ($(el).dataset.h !== h) { $(el).innerHTML = h; $(el).dataset.h = h; } };
   put('wg-qa', d.qa.map(q => '<div class="ftreq" style="margin-top:10px"><div class="it">' + wgE(q.q) + '</div>' + (q.answer ? '<div class="ftjournal">' + wgE(q.answer) + '</div>' : '<div class="ftmsg">' + (q.status === 'working' ? 'Reading the passages...' : 'Waiting for its turn...') + '</div>') +
-    ((q.cites || []).length ? q.cites.map(c => '<details class="ftmsg"><summary style="cursor:pointer">[' + Number(c.n) + '] ' + ((q.house || []).includes(c.n) ? 'Your house ruling (' + wgE(c.book) + ')' : wgE(c.book) + ', page ' + Number(c.page)) + '</summary>' + wgE(c.text) + '</details>').join('') : q.status === 'done' ? '<div class="note warn">This answer names no page, so treat it as a guess.</div>' : '') +
+    ((q.cites || []).length ? q.cites.map(c => '<details class="ftmsg"><summary style="cursor:pointer">[' + Number(c.n) + '] ' + ((q.house || []).includes(c.n) ? 'Your house ruling (' + wgE(c.book) + ')' : wgE(c.book) + ', page ' + wgP(c.bid || ((wg.state.books.find(b => b.name === c.book) || {}).id), c.page)) + '</summary>' + wgE(c.text) + '</details>').join('') : q.status === 'done' ? '<div class="note warn">This answer names no page, so treat it as a guess.</div>' : '') +
     ((q.bad_cites || []).length ? '<div class="note warn">It pointed to passages that do not exist (' + wgE(q.bad_cites.join(', ')) + '), so check this one.</div>' : '') +
     '<button class="listen" onclick="wgDelQ(\'' + wgE(q.id) + '\')">Delete</button></div>').join(''));
   const T = N.tally || {}, nfix = N.corrected || 0;
@@ -738,7 +738,7 @@ function wgIssues(d) {
   const id = d.book.id, iss = d.notes.issues || [], T = d.notes.tally || {}; wg.issues = iss;
   const nset = d.book.errata ? 0 : iss.length - wgOpenN(T), hide = wg.hide && !d.book.errata;
   $('wg-is').textContent = (hide ? 'Open rules problems (' + wgOpenN(T) : 'Possible rules problems (' + iss.length) + (T.open ? ', ' + T.open + ' need you' : '') + (T.new ? ', ' + T.new + ' not worked through' : '') + ')';
-  const src = es => (es || []).map(e => '<div class="ftmsg">' + (e.bid && e.bid !== id ? '<span class="pill">' + wgE(e.book) + ' p. ' + Number(e.page) + '</span> ' : wgPg(id, e.page)) + '"' + wgE(e.quote) + '"</div>').join('');
+  const src = es => (es || []).map(e => '<div class="ftmsg">' + (e.bid && e.bid !== id ? '<span class="pill">' + wgE(e.book) + ' p. ' + wgP(e.bid, e.page) + '</span> ' : wgPg(id, e.page)) + '"' + wgE(e.quote) + '"</div>').join('');
   const btn = (i, c, l, k) => '<button class="btn' + (k || '') + '" onclick="wgRule(' + i + ',\'' + c + '\')">' + l + '</button>';
   const own = i => '<details class="ftmsg"><summary style="cursor:pointer">Decide it myself</summary><textarea id="wg-own' + i + '" rows="2" maxlength="1000" placeholder="How your group will play it" style="width:100%;margin-top:6px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit"></textarea><div class="ftbtns">' + btn(i, 'own', 'Save my ruling', ' primary') + '</div></details>';
   const one = (x, i) => {
@@ -793,7 +793,7 @@ function wgApplied(d) {
 async function wgPage(id, n) {
   const p = await (await api('/api/book/' + id + '/page/' + n)).json(), b = $('wg-page');
   b.hidden = false;
-  b.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><b>Page ' + Number(n) + (p.src === 'scan' ? ' (scanned)' : '') + '</b><button class="btn" onclick="$(\'wg-page\').hidden=true">Close</button></div>' + ((p.fixes || []).length ? '<div class="note">Corrected by errata:' + wgFoot(p.fixes) + '</div>' : '') + '<pre>' + wgE(p.table || p.text || p.error) + '</pre>';
+  b.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><b>Page ' + wgP(id, n) + (p.src === 'scan' ? ' (scanned)' : '') + '</b><button class="btn" onclick="$(\'wg-page\').hidden=true">Close</button></div>' + ((p.fixes || []).length ? '<div class="note">Corrected by errata:' + wgFoot(p.fixes) + '</div>' : '') + '<pre>' + wgE(p.table || p.text || p.error) + '</pre>';
   b.scrollIntoView({behavior: 'smooth', block: 'center'});
 }
 async function wgAsk() { const q = $('wg-q').value.trim(); if (q && await wgPost('book/' + wg.open + '/ask', {q})) { $('wg-q').value = ''; wgLoad(); } }
@@ -877,7 +877,7 @@ function rfList() {
   const pill = (t, c) => '<span class="pill ' + c + '">' + t + '</span>';
   $('rf-list').innerHTML = (l.length ? '' : '<div class="ftmsg">Nothing matches.</div>') + l.slice(0, rfMore).map((x, i) => {
     const used = Object.values(x.used || {}).reduce((n, a) => n + a.length, 0);
-    const sub = k === 'unit' ? [x.points ? x.points + ' points' : '', x.faction, rfBook(x.bid) + ' p.' + x.page] : k === 'weapon' ? [x.kind === 'melee' ? 'Melee' : 'Ranged', RF_W[x.kind].map(f => f + ' ' + (x[f] || '?')).join(' '), rfBook(x.bid) + (x.page ? ' p.' + x.page : '')] : [used ? 'on ' + used + (used === 1 ? ' entry' : ' entries') : 'core rule', k === 'rule' && !rfWords(x) ? 'no wording found' : ''];
+    const sub = k === 'unit' ? [x.points ? x.points + ' points' : '', x.faction, rfBook(x.bid) + ' p.' + wgP(x.bid, x.page)] : k === 'weapon' ? [x.kind === 'melee' ? 'Melee' : 'Ranged', RF_W[x.kind].map(f => f + ' ' + (x[f] || '?')).join(' '), rfBook(x.bid) + (x.page ? ' p.' + x.page : '')] : [used ? 'on ' + used + (used === 1 ? ' entry' : ' entries') : 'core rule', k === 'rule' && !rfWords(x) ? 'no wording found' : ''];
     const p = x.sim ? pill(...RF_SIM[x.sim]) : x.log && rfMiss(x) ? pill('Number missing', 'loading') : x.log && x.log.some(y => y.by === 'you') ? pill('Yours', 'up') : x.check && x.check.length ? pill('Errata to check', 'loading') : x.log && x.log.some(y => y.by === 'errata') ? pill('Errata', 'dim') : '';
     return '<button onclick="rfOpen(rf.now[' + i + '])"><span>' + wgE(x.nm) + '<small>' + wgE(sub.filter(Boolean).join(', ')) + '</small></span>' + p + '</button>';
   }).join('') + (l.length > rfMore ? '<div class="ftbtns"><button class="btn" style="width:auto;border:1px solid var(--line);min-height:44px;padding:6px 14px" onclick="rfMore+=120;rfList()">Show more (' + (l.length - rfMore) + ')</button></div>' : '');
@@ -895,12 +895,12 @@ function rfInto(x) { rf.trail.push([rf.k, rf.open.id]); rfOpen(x); }
 function rfBack() { const t = rf.trail.pop(), x = t && rfFind(t[1], t[0]); if (x) rfOpen(x); }
 const rfSec = (t, h) => h ? '<div class="rsec"><b>' + t + '</b>' + h + '</div>' : '';
 const rfP = t => '<p>' + wgE(t) + '</p>';
-const rfPage = (bid, p) => window.RULES_ONLINE || bid === 'yours' || !p ? '' : '<button class="btn" onclick="rfPrinted(this,\'' + wgE(bid) + '\',' + (+p) + ')">Show page ' + (+p) + '</button>';
+const rfPage = (bid, p) => window.RULES_ONLINE || bid === 'yours' || !p ? '' : '<button class="btn" onclick="rfPrinted(this,\'' + wgE(bid) + '\',' + (+p) + ')">Show page ' + wgP(bid, p) + '</button>';
 async function rfPrinted(b, bid, p) {
   const d = await (await api('/api/book/' + bid + '/page/' + p)).json(), e = document.createElement('pre'); e.textContent = d.text || d.table || d.error || ''; e.style.cssText = 'border:1px solid var(--line);border-radius:8px;margin-top:8px'; b.parentNode.after(e); b.remove();
 }
 function rfLog(x) {
-  const v = t => wgE(String(t)).replace(/\n/g, '<br>'), who = {errata: 'errata', you: 'you', book: 'another of your books'};
+  const v = t => wgE(String(t)).replace(/\n/g, '<br>'), who = {errata: 'errata', you: 'you', book: 'another of your books', read: 'read off the page by you'};
   return rfSec('Changed from what was printed', (x.log || []).map(l => '<p>' + wgE(l.field) + ': ' + (/\n/.test(l.was + l.now) ? 'list changed' : (l.was === '' ? 'was missing' : v(l.was)) + ' &rarr; ' + v(l.now)) + ' <small>(' + who[l.by] + (l.ref ? ', page ' + l.ref : '') + ')</small>' + (l.by === 'you' && !window.RULES_ONLINE ? ' <button class="btn" onclick="rfUndo(\'' + wgE(l.key).replace(/&#39;/g, '\\&#39;') + '\')">Undo</button>' : '') + '</p>').join('')) +
     rfSec('Errata to work in by hand', (x.check || []).map(c => '<p><b style="font-weight:600">' + wgE(c.title) + '</b> <small>(page ' + (+c.page) + ' of the errata)</small><br>' + wgE(c.text) + '</p>').join(''));
 }
@@ -910,16 +910,16 @@ function rfDraw() {
   if (rf.edit) h = rfForm(x);
   else {
     const btn = window.RULES_ONLINE || x.card ? '' : '<button class="btn primary" onclick="rf.edit=true;rfDraw()">Correct</button>';
-    if (k === 'unit' && x.card) h = '<div class="ftmsg">' + wgE(rfBook(x.bid)) + ', page ' + (+x.page) + '</div>' + rfSec('Profile', rfP(['models', 'M', 'T', 'Sv', 'W', 'inv', 'fnp', 'points'].filter(f => x[f]).map(f => f + ' ' + x[f]).join(', '))) + rfSec('Weapons', x.weapons.map(w => rfP(w.name + ': ' + ['range', 'A', 'skill', 'S', 'AP', 'D', 'keywords'].filter(f => w[f]).map(f => f + ' ' + w[f]).join(', '))).join('')) + '<div class="ftbtns">' + rfPage(x.bid, x.page) + '</div>';
+    if (k === 'unit' && x.card) h = '<div class="ftmsg">' + wgE(rfBook(x.bid)) + ', page ' + wgP(x.bid, x.page) + '</div>' + rfSec('Profile', rfP(['models', 'M', 'T', 'Sv', 'W', 'inv', 'fnp', 'points'].filter(f => x[f]).map(f => f + ' ' + x[f]).join(', '))) + rfSec('Weapons', x.weapons.map(w => rfP(w.name + ': ' + ['range', 'A', 'skill', 'S', 'AP', 'D', 'keywords'].filter(f => w[f]).map(f => f + ' ' + w[f]).join(', '))).join('')) + '<div class="ftbtns">' + rfPage(x.bid, x.page) + '</div>';
     else if (k === 'unit') {
       const cols = ['M', 'WS', 'BS', 'S', 'T', 'W', 'I', 'A', 'F', 'Sd', 'R', 'HP', 'LD', 'CL', 'WP', 'IN', 'SAV', 'INV'].filter(c => x.types.some(t => t.stats[c] || t.lost.includes(c)));
-      h = '<div class="ftmsg">' + wgE([x.points + ' points', x.faction, rfBook(x.bid) + ', page ' + x.page].filter(Boolean).join(' \u00b7 ')) + '</div><div class="rst" style="margin-top:10px"><table><tr><th></th>' + cols.map(c => '<th>' + (HH_ST[c] || c) + '</th>').join('') + '</tr>' + x.types.map(t => '<tr><td>' + wgE(rfNice(t.name)) + '</td>' + cols.map(c => t.lost.includes(c) ? '<td class="no">?</td>' : '<td>' + wgE(t.stats[c] || '-') + '</td>').join('') + '</tr>').join('') + '</table></div>' +
+      h = '<div class="ftmsg">' + wgE([x.points + ' points', x.faction, rfBook(x.bid) + ', page ' + wgP(x.bid, x.page)].filter(Boolean).join(' \u00b7 ')) + '</div><div class="rst" style="margin-top:10px"><table><tr><th></th>' + cols.map(c => '<th>' + (HH_ST[c] || c) + '</th>').join('') + '</tr>' + x.types.map(t => '<tr><td>' + wgE(rfNice(t.name)) + '</td>' + cols.map(c => t.lost.includes(c) ? '<td class="no">?</td>' : '<td>' + wgE(t.stats[c] || '-') + '</td>').join('') + '</tr>').join('') + '</table></div>' +
         (rfMiss(x) ? '<div class="note warn">The scan lost the numbers marked "?". Tap Correct to type them in once and for all.</div>' : '') + '<div class="ftbtns">' + btn + rfPage(x.bid, x.page) + '</div>' + rfLog(x) +
         rfSec('Special rules', x.rules.length ? rfLinks(x.rules) : '') + rfSec('Wargear', rfP(x.gear.map(rfGear).join(', '))) + rfSec('Type', x.type_line.map(rfP).join('')) + rfSec('Traits', x.traits.length ? rfP(x.traits.join(', ')) : '') +
         rfSec('Options', x.options.map(o => '<p>' + wgE(o.text).replace(/\n/g, '<br>') + (o.ok ? '' : ' <small>(the simulator can\'t apply this one)</small>') + '</p>').join(''));
     } else if (k === 'weapon') {
       const f = RF_W[x.kind];
-      h = '<div class="ftmsg">' + wgE([x.kind === 'melee' ? 'Melee' : 'Ranged', rfBook(x.bid) + (x.page ? ', page ' + x.page : '')].join(' \u00b7 ')) + '</div><div class="rst" style="margin-top:10px"><table><tr>' + f.map(c => '<th style="text-align:center">' + RF_WN[c] + '</th>').join('') + '</tr><tr>' + f.map(c => '<td style="text-align:center"' + (x[c] ? '' : ' class="no"') + '>' + wgE(x[c] || '?') + '</td>').join('') + '</tr></table></div>' +
+      h = '<div class="ftmsg">' + wgE([x.kind === 'melee' ? 'Melee' : 'Ranged', rfBook(x.bid) + (x.page ? ', page ' + wgP(x.bid, x.page) : '')].join(' \u00b7 ')) + '</div><div class="rst" style="margin-top:10px"><table><tr>' + f.map(c => '<th style="text-align:center">' + RF_WN[c] + '</th>').join('') + '</tr><tr>' + f.map(c => '<td style="text-align:center"' + (x[c] ? '' : ' class="no"') + '>' + wgE(x[c] || '?') + '</td>').join('') + '</tr></table></div>' +
         ((x.unsure || []).length ? '<div class="note warn">The scan lost a number. The simulator uses the usual value until you correct it.</div>' : '') + '<div class="ftbtns">' + btn + rfPage(x.bid, x.page) + (x.yours && !window.RULES_ONLINE ? '<button class="btn danger" onclick="rfUndo(\'*\',1)">Delete</button>' : '') + '</div>' + rfLog(x) + rfSec('Special rules', x.special.length ? rfLinks(x.special) : '') + rfSec('Traits', x.traits.length ? rfP(x.traits.join(', ')) : '');
     } else {
       const b = i => wgE(rfBook(i)), s = RF_SIM[x.sim], used = {unit: 'Units with it', weapon: 'Weapons with it', trait: 'Units with it', 'weapon trait': 'Weapons with it'};
@@ -927,8 +927,8 @@ function rfDraw() {
         (x.effects ? rfSec('What the simulator does with it', x.effects.map(e => rfP(RF_WHEN[e.when] + ': ' + RF_ON[e.stat] + ' ' + e.by)).join('') + (window.RULES_ONLINE ? '' : '<button class="btn" onclick="rfUndo(\'effects\')">Undo</button>')) : '') +
         (x.yours ? rfSec('Your wording', '<p style="white-space:pre-wrap">' + wgE(x.yours) + '</p>' + (window.RULES_ONLINE ? '' : '<button class="btn" onclick="rfUndo(\'text\')">Undo</button>')) : '') +
         rfSec('Your rulings', (x.rulings || []).map(r => rfP(r.title + ': ' + r.text)).join('')) +
-        rfSec('Short version', (x.notes || []).map(n => '<p>' + wgE(n.text) + ' <small>(' + b(n.bid) + ' p.' + (+n.page || '?') + ')</small></p>' + n.foot.map(f => '<p><small>Changed by ' + wgE(f.errata) + ', page ' + (+f.page) + '</small></p>').join('')).join('')) +
-        rfSec('As printed', (x.printed || []).map(p => '<p>' + wgE(p.text) + ' <small>(' + b(p.bid) + ' p.' + (+p.page) + ')</small></p>').join('')) +
+        rfSec('Short version', (x.notes || []).map(n => '<p>' + wgE(n.text) + ' <small>(' + b(n.bid) + ' p.' + (n.page ? wgP(n.bid, n.page) : '?') + ')</small></p>' + n.foot.map(f => '<p><small>Changed by ' + wgE(f.errata) + ', page ' + (+f.page) + '</small></p>').join('')).join('')) +
+        rfSec('As printed', (x.printed || []).map(p => '<p>' + wgE(p.text) + ' <small>(' + b(p.bid) + ' p.' + wgP(p.bid, p.page) + ')</small></p>').join('')) +
         (x.web ? rfSec('Looked up online', '<p>' + wgE(x.web.text) + '</p><p><small>Your books only name this rule. Source: ' + wgE(x.web.source) + '</small></p>') : '') +
         (rfWords(x) ? '' : '<div class="note">No wording was found in your books. Tap Correct to type it in.</div>') +
         Object.keys(x.used).map(u => rfSec(used[u] || u, rfP(x.used[u].join(', ')))).join('');
@@ -987,8 +987,7 @@ function rfNewWeapon() { rfOpen({id: '', kind: 'ranged', name: '', profile: '', 
 const bf = {info: null, gid: null, g: null, i: 0, timer: null, poll: null, ed: null, open: {rule: true}, msg: ''};
 const bfHas = () => { const g = wgCur(); return !window.RULES_ONLINE && !!g && g.dice === 'hh'; };
 const bfPost = (act, d) => wgPost('battle/' + bf.gid + '/' + act, d);
-const bfR = (n, u) => n ? Math.max(.7, Math.sqrt(n * u.area / Math.PI)) : 0;
-const bfNow = () => bf.ed ? bf.ed.st : null;
+const bfLive = m => m.filter(q => q), bfMid = m => { const k = bfLive(m); return k.length ? [k.reduce((a, q) => a + q[0], 0) / k.length, k.reduce((a, q) => a + q[1], 0) / k.length] : [0, 0]; };
 async function bfLoad() {
   if (!bfHas()) return;
   const gid = wg.gid, r = await api('/api/battle/' + gid), d = await r.json().catch(() => ({}));
@@ -1016,9 +1015,10 @@ async function bfNew(mine) {
 }
 // where everything stands after frame i
 function bfPos() {
-  const g = bf.g, p = {}; if (bf.ed) { bf.ed.st.units.forEach(u => { const n = u.n.reduce((a, b) => a + b, 0); p[u.id] = {x: u.x, y: u.y, n, st: u.st.map(s => s === 'stunned' ? 't' : s[0]).join(''), lock: u.lock}; }); return p; }
-  g.starts[0][1].units.forEach(u => { p[u.id] = {x: u.x, y: u.y, n: u.out ? 0 : u.n.reduce((a, b) => a + b, 0), st: u.st.map(s => s === 'stunned' ? 't' : s[0]).join(''), lock: u.lock}; });
-  for (let k = 0; k <= bf.i && k < g.frames.length; k++) for (const id in g.frames[k].c) { const c = g.frames[k].c[id]; p[id] = {x: c[0], y: c[1], n: c[2], st: c[4], lock: c[5]}; }
+  const g = bf.g, p = {}, S = u => { const c = bfMid(u.m); return {x: c[0], y: c[1], m: u.m, n: bfLive(u.m).length, st: u.st.map(s => s === 'stunned' ? 't' : s[0]).join(''), lock: u.lock}; };
+  if (bf.ed) { bf.ed.st.units.forEach(u => { p[u.id] = S(u); }); return p; }
+  g.starts[0][1].units.forEach(u => { p[u.id] = S(u); });
+  for (let k = 0; k <= bf.i && k < g.frames.length; k++) for (const id in g.frames[k].c) { const c = g.frames[k].c[id]; p[id] = {x: c[0], y: c[1], n: c[2], st: c[4], lock: c[5], m: c[6]}; }
   return p;
 }
 const BF_ST = {p: 'pinned', s: 'suppressed', t: 'stunned', r: 'running'};
@@ -1027,25 +1027,32 @@ function bfGround() {
   let h = '<svg viewBox="0 0 ' + b.w + ' ' + b.h + '" aria-hidden="true"><rect width="' + b.w + '" height="' + b.deep + '" fill="#ffb88a" opacity=".06"/><rect y="' + (b.h - b.deep) + '" width="' + b.w + '" height="' + b.deep + '" fill="#9fd0ff" opacity=".06"/>';
   h += b.terrain.map(t => '<rect x="' + t[0] + '" y="' + t[1] + '" width="' + (t[2] - t[0]) + '" height="' + (t[3] - t[1]) + '" rx=".4" fill="' + F[t[4]] + '" stroke="#7a668f" stroke-width=".12"' + (t[4] === 'block' ? '' : ' stroke-dasharray=".6 .4"') + '/><text x="' + (t[0] + t[2]) / 2 + '" y="' + (t[1] + (t[4] === 'block' ? 2.4 : 1.4)) + '" text-anchor="middle" font-size="1.1" fill="#c9bcd4" font-family="system-ui,sans-serif">' + L[t[4]] + '</text>').join('');
   h += b.objectives.map(o => '<circle cx="' + o[0] + '" cy="' + o[1] + '" r="3" fill="none" stroke="#f2b866" stroke-width=".1" stroke-dasharray=".5 .5"/><circle cx="' + o[0] + '" cy="' + o[1] + '" r="1" fill="#f2b866"/><text x="' + o[0] + '" y="' + (o[1] + .5) + '" text-anchor="middle" font-size="1.4" font-weight="700" fill="#1b1424" font-family="system-ui,sans-serif">' + o[2] + '</text>').join('');
-  return h + '</svg><svg id="bf-ov" viewBox="0 0 ' + b.w + ' ' + b.h + '" aria-hidden="true"></svg>';
+  return h + '</svg><svg id="bf-mo" viewBox="0 0 ' + b.w + ' ' + b.h + '" aria-hidden="true"></svg><svg id="bf-ov" viewBox="0 0 ' + b.w + ' ' + b.h + '" aria-hidden="true"></svg>';
 }
 function bfDraw() {
   const b = bf.info.board, el = $('bf-board');
-  if (!el.dataset.on) { el.innerHTML = bfGround(); el.dataset.on = 1; }
-  if (!bf.g) { el.querySelectorAll('.bft').forEach(e => e.remove()); $('bf-ov').innerHTML = ''; $('bf-sc').innerHTML = ''; bfCap(); bfCtl(); return; }
+  if (!el.dataset.on) { el.innerHTML = bfGround(); el.dataset.on = 1; el.onpointerdown = bfDown; el.addEventListener('touchstart', ev => { const h = bfHit(ev.touches[0]); if (bf.ed && h && bfOwn(h)) ev.preventDefault(); }, {passive: false}); }
+  if (!bf.g) { el.querySelectorAll('.bfl').forEach(e => e.remove()); $('bf-ov').innerHTML = $('bf-mo').innerHTML = ''; $('bf-sc').innerHTML = ''; bfCap(); bfCtl(); return; }
   const g = bf.g, p = bfPos(), f = bf.ed ? {} : g.frames[bf.i] || {}, pc = (v, t) => (100 * v / t).toFixed(2) + '%';
-  const ids = Object.keys(p); el.querySelectorAll('.bft').forEach(e => { if (!p[e.dataset.id] || !p[e.dataset.id].n) e.remove(); });
-  ids.forEach(id => {
-    const q = p[id], u = g.units[id]; if (!q.n) return;
-    let e = el.querySelector('.bft[data-id="' + id + '"]');
-    if (!e) { e = document.createElement('button'); e.dataset.id = id; el.appendChild(e); e.onpointerdown = bfDown; e.onclick = bfTap; e.onkeydown = bfKey; }
-    const r = bfR(q.n, u), mv = bf.ed && bf.ed.moves.find(m => m.id === id), sel = bf.ed && bf.ed.sel === id, aims = bf.ed && bf.ed.sel && bf.ed.look && bf.ed.look.aims || {}, me = bf.ed && bf.ed.moves.find(m => m.id === bf.ed.sel);
-    const own = bf.ed && (bf.ed.free || +(id[0] === 'b') === bf.ed.st.active);
-    e.className = 'bft' + (id[0] === 'b' ? ' t1' : '') + ((id[0] === 'b' ? q.y > 4 : q.y > b.h - 4) ? ' up' : '') + (q.x < 5 ? ' le' : q.x > b.w - 5 ? ' ri' : '') + (f.u === id || f.t === id || sel ? ' now' : '') + (own ? ' can' : '') + (mv && !sel ? ' done' : '') + (me && me.t === id ? ' aim' : aims[id] ? ' may' : '');
-    e.style.cssText = 'left:' + pc(q.x, b.w) + ';top:' + pc(q.y, b.h) + ';width:' + pc(2 * r, b.w) + ';height:' + pc(2 * r, b.h);
+  const me = bf.ed && bf.ed.moves.find(m => m.id === bf.ed.sel), aims = bf.ed && bf.ed.sel && bf.ed.look && bf.ed.look.aims || {}, mo = $('bf-mo'), key = g.armies.join() + g.size;
+  if (mo.dataset.k !== key) { mo.innerHTML = ''; mo.dataset.k = key; el.querySelectorAll('.bfl').forEach(e => e.remove()); }
+  Object.keys(p).forEach(id => {
+    const q = p[id], u = g.units[id], top = id[0] === 'b', sel = bf.ed && bf.ed.sel === id, own = bf.ed && bfOwn(id), mv = bf.ed && bf.ed.moves.some(m => m.id === id);
+    let G = mo.querySelector('g[data-id="' + id + '"]'), L = el.querySelector('.bfl[data-id="' + id + '"]');
+    if (!G) {
+      G = document.createElementNS('http://www.w3.org/2000/svg', 'g'); G.dataset.id = id; mo.appendChild(G);
+      G.innerHTML = u.bases.map((b, i) => '<circle class="b" r="' + (b - .07) + '" fill="' + (top ? 'var(--b)' : 'var(--a)') + '"/>' + (u.hero[i] ? '<circle class="h" r="' + b * .55 + '"/>' : '') + (u.boss[i] && !u.hero[i] ? '<circle class="d" r="' + b * .26 + '"/>' : '')).map((h, i) => h.replace(/<circle /g, '<circle data-i="' + i + '" ')).join('');
+      L = document.createElement('button'); L.dataset.id = id; el.appendChild(L); L.onkeydown = bfKey; L.onclick = ev => { if (!ev.detail) bfTap(id); };      // a click by keyboard; fingers and mice go through bfDown
+    }
+    G.setAttribute('class', (f.u === id || f.t === id || sel ? 'now' : '') + (me && me.t === id ? ' aim' : aims[id] ? ' may' : '') + (mv && !sel ? ' done' : ''));
+    G.querySelectorAll('circle').forEach(c => { const k = q.m[+c.dataset.i]; c.classList.toggle('gone', !k); if (k) c.style.transform = 'translate(' + k[0] + 'px,' + k[1] + 'px)'; });
+    L.hidden = !q.n; if (!q.n) return;
+    const ys = q.m.map((k, i) => k && [k[1] - u.bases[i], k[1] + u.bases[i]]).filter(Boolean), y0 = Math.min(...ys.map(y => y[0])), y1 = Math.max(...ys.map(y => y[1])), up = top ? y0 > 1.6 : y1 > b.h - 1.6;
+    L.className = 'bfl' + (up ? ' up' : '') + (q.x < 5 ? ' le' : q.x > b.w - 5 ? ' ri' : '') + (own ? ' can' : '');
+    L.style.left = q.x < 5 ? '1%' : q.x > b.w - 5 ? '99%' : pc(q.x, b.w); L.style.top = pc(up ? y0 : y1, b.h);
     const st = q.st.split('').map(s => BF_ST[s]).filter(Boolean).join(', ');
-    e.innerHTML = q.n + '<small>' + wgE(u.short) + (st ? '<br><i>' + st + '</i>' : '') + '</small>';
-    e.setAttribute('aria-label', u.legion + ', ' + u.short + (u.with.length ? ' with ' + u.with.join(' and ') : '') + ', ' + q.n + ' of ' + u.models + ' models' + (st ? ', ' + st : ''));
+    L.innerHTML = wgE(u.short) + (st ? '<br><i>' + st + '</i>' : '');
+    L.setAttribute('aria-label', u.legion + ', ' + u.short + (u.with.length ? ' with ' + u.with.join(' and ') : '') + ', ' + q.n + ' of ' + u.models + ' models' + (st ? ', ' + st : ''));
   });
   let ov = '';
   if (f.t && p[f.u] && p[f.t] && f.k !== 'move') ov = '<line x1="' + p[f.u].x + '" y1="' + p[f.u].y + '" x2="' + p[f.t].x + '" y2="' + p[f.t].y + '" stroke="' + (f.k === 'shoot' ? '#f3ecf8' : '#ff9d92') + '" stroke-width=".25" stroke-dasharray="' + (f.k === 'shoot' ? '.8 .5' : '') + '"/>';
@@ -1072,7 +1079,7 @@ function bfCap() {
     else {
       const m = bf.ed.moves.find(m => m.id === bf.ed.sel);
       t = u.short + (u.with.length ? ' with ' + u.with.join(' and ') : '') + ': ' + (!m ? l.walk + ' inches' + (l.rush ? ', or ' + l.rush + ' if it rushes' : '') : m.rush ? 'rushes, so no shooting and no charge' : bf.ed.from[bf.ed.sel] ? 'moves' : 'stays put');
-      s = !m ? (l.ai ? 'The green cross is where the computer would go.' : '') : m.t ? 'It goes for ' + g.units[m.t].short + '.' : Object.keys(l.aims || {}).length ? 'Tap an enemy with a red ring to pick its target.' : 'It has no target from there.';
+      s = !m ? (l.ai ? 'The green cross is where the computer would go.' : '') : (l.moved ? (l.moved === 1 ? '1 model' : l.moved + ' models') + ' rearranged to fit. ' : '') + (m.t ? 'It goes for ' + g.units[m.t].short + '.' : Object.keys(l.aims || {}).length ? 'Tap an enemy with a red ring to pick its target.' : 'It has no target from there.');
     }
   } else { const f = g.frames[bf.i]; t = f ? f.x : ''; }
   e.innerHTML = wgE(t) + (s ? '<small>' + wgE(s) + '</small>' : '') + (bf.msg ? '<small style="color:var(--green)">' + wgE(bf.msg) + '</small>' : '');
@@ -1114,50 +1121,57 @@ function bfFree() {
 }
 function bfUndo(all) {
   const e = bf.ed, m = all ? [] : e.moves.slice(0, -1); e.st = wgClone(e.base); e.from = {}; e.moves = m; e.sel = e.look = null;
-  m.forEach(x => { const u = e.st.units.find(u => u.id === x.id); if (x.x !== u.x || x.y !== u.y) e.from[x.id] = {x: u.x, y: u.y}; u.x = x.x; u.y = x.y; }); bfDraw();
+  m.forEach(x => { const u = e.st.units.find(u => u.id === x.id); if (x.m) { e.from[x.id] = {x: u.x, y: u.y}; u.m = x.m; u.x = x.x; u.y = x.y; } }); bfDraw();
 }
 const bfAsk = x => bfPost('check', Object.assign({size: bf.g.size, armies: bf.g.armies}, x));
 async function bfSel(id) {
   const e = bf.ed; if (e.sel === id && e.look) return; e.sel = id; e.look = null; bfDraw(); if (e.free) return;
-  const m = e.moves.find(m => m.id === id), l = await bfAsk({state: e.base, moves: e.moves.filter(m => m.id !== id), id, x: m && m.x, y: m && m.y});
+  const m = e.moves.find(m => m.id === id), l = await bfAsk({state: e.base, moves: bfPlain(e.moves.filter(m => m.id !== id)), id, x: m && m.x, y: m && m.y});
   if (l && bf.ed === e && e.sel === id) { e.look = l; bfDraw(); }
 }
+const bfPlain = ms => ms.map(m => ({id: m.id, x: m.x, y: m.y, rush: m.rush, t: m.t}));
 async function bfDrop(id, x, y) {
-  const e = bf.ed, u = e.st.units.find(u => u.id === id), was = {x: u.x, y: u.y}, rest = e.moves.filter(m => m.id !== id);
-  u.x = x; u.y = y; e.sel = id; bfDraw();
-  const l = await bfAsk({state: e.free ? e.base : e.base, moves: e.free ? [] : rest, id, x, y, free: e.free});
+  const e = bf.ed, u = e.st.units.find(u => u.id === id), was = u.m, rest = e.moves.filter(m => m.id !== id), o = e.base.units.find(v => v.id === id), c = bfMid(u.m);
+  const l0 = {x: u.x, y: u.y}; u.m = u.m.map(q => q && [q[0] + x - c[0], q[1] + y - c[1]]); e.sel = id; bfDraw();
+  const l = await bfAsk({state: e.base, moves: e.free ? [] : bfPlain(rest), id, x, y, free: e.free});
   if (bf.ed !== e) return;
-  const o = e.base.units.find(v => v.id === id);
-  if (!l || l.why) { u.x = was.x; u.y = was.y; e.look = Object.assign({}, e.look && e.look.can ? e.look : {}, l || {}); bfDraw(); return; }
-  u.x = l.x; u.y = l.y; e.look = l;
-  if (e.free) { const f = u.lock && e.st.units.find(v => v.id === u.lock); if (f) f.lock = null; u.lock = null; e.base = wgClone(e.st); }
-  else { e.moves = rest.concat([{id, x: l.x, y: l.y, rush: !!l.run, t: null}]); if (l.x === o.x && l.y === o.y) delete e.from[id]; else e.from[id] = {x: o.x, y: o.y}; }
+  if (!l || l.why) { u.m = was; u.x = l0.x; u.y = l0.y; e.look = Object.assign({}, e.look && e.look.can ? e.look : {}, l || {}); bfDraw(); return; }
+  const same = Math.hypot(l.x - o.x, l.y - o.y) < .1; u.m = l.m; u.x = l.x; u.y = l.y; e.look = l;
+  if (e.free) { const f = u.lock && e.st.units.find(v => v.id === u.lock); if (f) f.lock = null; u.lock = null; [u.x, u.y] = bfMid(u.m); e.base = wgClone(e.st); }
+  else { e.moves = rest.concat([{id, x: l.x, y: l.y, rush: !!l.run, t: null, m: same ? null : l.m}]); if (same) delete e.from[id]; else e.from[id] = {x: o.x, y: o.y}; }
   bfDraw();
 }
 function bfStay() { const e = bf.ed, o = e.base.units.find(u => u.id === e.sel); bfDrop(e.sel, o.x, o.y); }
+const bfOwn = id => bf.ed.free || +(id[0] === 'b') === bf.ed.st.active;
+function bfHit(ev) {      // the unit under a finger: its name, or the closest model within reach of a fingertip
+  const l = ev.target.closest && ev.target.closest('.bfl'); if (l) return l.dataset.id; if (!bf.g) return null;
+  const box = $('bf-board').getBoundingClientRect(), k = bf.info.board.w / box.width, x = (ev.clientX - box.left) * k, y = (ev.clientY - box.top) * k, p = bfPos(); let best = null, d = 13 * k;
+  for (const id in p) p[id].m.forEach((q, i) => { if (!q) return; const e = Math.hypot(q[0] - x, q[1] - y) - bf.g.units[id].bases[i]; if (e < d) { d = e; best = id; } });
+  return best;
+}
 function bfDown(ev) {
-  const e = bf.ed, id = this.dataset.id; if (!e || !this.classList.contains('can') || ev.button) return;
-  const box = $('bf-board').getBoundingClientRect(), b = bf.info.board, q = e.st.units.find(u => u.id === id), sx = ev.clientX, sy = ev.clientY, x0 = q.x, y0 = q.y, el = this; let far = false, x = x0, y = y0;
-  bf.skip = false; try { el.setPointerCapture(ev.pointerId); } catch (e) {}
+  const id = bfHit(ev), e = bf.ed, el = this; if (!id || ev.button) return;
+  const box = el.getBoundingClientRect(), b = bf.info.board, sx = ev.clientX, sy = ev.clientY, own = e && bfOwn(id), q = own && e.st.units.find(u => u.id === id), c = own && bfMid(q.m), G = $('bf-mo').querySelector('g[data-id="' + id + '"]'), L = el.querySelector('.bfl[data-id="' + id + '"]'); let far = false, x, y;
+  try { el.setPointerCapture(ev.pointerId); } catch (e) {}
+  const end = () => { el.onpointermove = el.onpointerup = el.onpointercancel = null; [G, L].forEach(z => z.classList.remove('drag')); };
   el.onpointermove = m => {
-    const dx = (m.clientX - sx) / box.width * b.w, dy = (m.clientY - sy) / box.height * b.h;
     if (!far && Math.hypot(m.clientX - sx, m.clientY - sy) < 6) return;
-    if (!far) { far = true; el.classList.add('drag'); if (!e.free) bfSel(id); }
-    x = x0 + dx; y = y0 + dy;
+    if (!own) { if (!far) far = true; return; }
+    if (!far) { far = true; if (!e.free) bfSel(id); }
+    x = c[0] + (m.clientX - sx) / box.width * b.w; y = c[1] + (m.clientY - sy) / box.height * b.h;
     const o = e.from[id] || e.base.units.find(u => u.id === id), l = e.sel === id && e.look, top = e.free || !l ? 99 : l.can ? Math.max(l.walk, l.rush) : 0, d = Math.hypot(x - o.x, y - o.y);
     if (d > top) { x = o.x + (x - o.x) / d * top; y = o.y + (y - o.y) / d * top; }
-    x = Math.max(.5, Math.min(b.w - .5, x)); y = Math.max(.5, Math.min(b.h - .5, y)); el.classList.add('drag'); el.style.left = 100 * x / b.w + '%'; el.style.top = 100 * y / b.h + '%';
+    x = Math.max(.7, Math.min(b.w - .7, x)); y = Math.max(.7, Math.min(b.h - .7, y)); [G, L].forEach(z => z.classList.add('drag'));
+    G.querySelectorAll('circle').forEach(z => { const k = q.m[+z.dataset.i]; if (k) z.style.transform = 'translate(' + (k[0] + x - c[0]) + 'px,' + (k[1] + y - c[1]) + 'px)'; }); L.style.left = 100 * x / b.w + '%';
   };
-  el.onpointerup = el.onpointercancel = m => { el.onpointermove = el.onpointerup = el.onpointercancel = null; el.classList.remove('drag'); if (far) { bf.skip = true; setTimeout(() => { bf.skip = false; }, 60); m.type === 'pointerup' ? bfDrop(id, x, y) : bfDraw(); } };
+  el.onpointerup = () => { end(); if (!far) bfTap(id); else if (own) bfDrop(id, x, y); };
+  el.onpointercancel = () => { end(); bfDraw(); };
 }
-function bfTap() {
-  const id = this.dataset.id, e = bf.ed; if (bf.skip) return;
-  if (!e) { const f = bf.g.units[id]; bf.msg = ''; $('bf-cap').innerHTML = wgE(f.short + (f.with.length ? ' with ' + f.with.join(' and ') : '')) + '<small>' + wgE(f.legion + ', ' + f.points + ' points, ' + f.models + ' models at the start') + '</small>'; return; }
-  if (e.free || +(id[0] === 'b') === e.st.active) return bfSel(id);
-  const m = e.moves.find(m => m.id === e.sel);
-  if (e.sel && e.look && (e.look.aims || {})[id]) {
-    if (m) m.t = m.t === id ? null : id; bfDraw();
-  }
+function bfTap(id) {
+  const e = bf.ed;
+  if (!e) { const f = bf.g.units[id]; $('bf-cap').innerHTML = wgE(f.short + (f.with.length ? ' with ' + f.with.join(' and ') : '')) + '<small>' + wgE(f.legion + ', ' + f.points + ' points, ' + f.models + (f.models === 1 ? ' model' : ' models at the start')) + '</small>'; return; }
+  if (bfOwn(id)) return bfSel(id);
+  const m = e.moves.find(m => m.id === e.sel); if (m && e.look && (e.look.aims || {})[id]) { m.t = m.t === id ? null : id; bfDraw(); }
 }
 function bfKey(ev) {
   const d = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[ev.key], e = bf.ed; if (!d || !e || !this.classList.contains('can')) return;
@@ -1165,7 +1179,7 @@ function bfKey(ev) {
 }
 async function bfGo(only) {
   const e = bf.ed, g = bf.g; if (bf.wait) return; bf.wait = true; bf.msg = ''; bfCtl();
-  const base = {size: g.size, armies: g.armies, state: e.base, moves: e.moves}; let ok = true;
+  const base = {size: g.size, armies: g.armies, state: e.base, moves: bfPlain(e.moves)}; let ok = true;
   if (e.moves.length && (only || bf.learn !== false)) {
     const l = await bfPost('teach', Object.assign({all: !!bf.every}, base)); ok = !!l;
     if (l) { const k = l.now && (l.now[g.armies[e.st.active]] || []); bf.msg = l.later ? 'Saved. The practice that is running picks it up.' : k[1] === 1 ? (k[0] ? 'Learned. It would now make that move itself.' : 'Saved, but it would still move differently.') : 'Learned. It now agrees with ' + k[0] + ' of your ' + k[1] + ' lessons.'; bfLoad(); }
@@ -1175,7 +1189,7 @@ async function bfGo(only) {
   if (!d) return bfDraw();
   const off = g.frames.length; if (!off) g.starts = [[0, e.base]]; else g.starts[g.starts.length - 1][1] = e.base;      // the game so far stays, the new part follows it
   d.starts.slice(1).forEach(s => g.starts.push([s[0] + off, s[1]])); g.frames = g.frames.concat(d.frames); g.over = d.over; g.state = d.state;
-  if (off) g.frames[off].c = Object.assign(Object.fromEntries(e.base.units.map(u => [u.id, [u.x, u.y, u.out ? 0 : u.n.reduce((a, b) => a + b, 0), 0, u.st.map(s => s === 'stunned' ? 't' : s[0]).join(''), u.lock || '']])), g.frames[off].c);
+  if (off) g.frames[off].c = Object.assign(Object.fromEntries(e.base.units.map(u => [u.id, [u.x, u.y, bfLive(u.m).length, 0, u.st.map(s => s === 'stunned' ? 't' : s[0]).join(''), u.lock || '', u.m]])), g.frames[off].c);
   bf.ed = null; bf.i = off; bfDraw(); bfPlay();
 }
 // ---- the right-hand side

@@ -93,7 +93,7 @@ window.RULES_ONLINE = true;
     const rs = Object.values(on.refs), games = rs.map(r => r.game).sort((a, b) => a.name.localeCompare(b.name)).concat(TYPED);
     const units = mine(), have = new Set(units.map(u => u.id)), refs = {};
     rs.forEach(r => { refs[r.game.id] = {stamp: r.stamp + ':' + r.made}; });
-    return {installed: true, games, books: rs.flatMap(r => r.books.filter(b => b.id !== 'yours').map(b => ({id: b.id, name: b.name, gid: r.game.id, pages: 1, status: 'done', sheets: {state: 'done'}, tally: {}}))),
+    return {installed: true, games, books: rs.flatMap(r => r.books.filter(b => b.id !== 'yours').map(b => ({id: b.id, name: b.name, gid: r.game.id, pages: 1, front: +b.front || 0, status: 'done', sheets: {state: 'done'}, tally: {}}))),
       units: units.concat(rs.flatMap(r => (r.saved || []).filter(u => !have.has(u.id)))), extracted: rs.flatMap(r => r.cards || []), sheets: rs.flatMap(r => on.sheets[r.game.id] || []), refs};
   }
   const json = (o, code) => new Response(JSON.stringify(o), {status: code || 200, headers: {'Content-Type': 'application/json'}});
