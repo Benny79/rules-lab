@@ -12,7 +12,7 @@ STATS = ["M", "WS", "BS", "S", "T", "W", "I", "A", "LD", "CL", "WP", "IN", "SAV"
 FIX = {"SAY": "SAV", "s": "S", "w": "W", "ws": "WS", "l": "I", "1": "I", "|": "I", "lN": "IN", "ID": "LD", "Ws": "WS", "Bs": "BS", "bs": "BS", "SAv": "SAV", "a": "A", "WF": "WP", "Cl": "CL", "CI": "CL", "Ld": "LD", "Wil": "WP", "Int": "IN", "Sv": "SAV", "Inv": "INV"}
 
 
-VERSION = 3         # raise it when the parser improves: every book is then read again
+VERSION = 4         # raise it when the parser improves: every book is then read again
 
 
 def read_words(pdf, limits=None, total=0, tick=lambda done: None):
@@ -119,7 +119,7 @@ def stat_table(rs):
                     b = min((j for j in pos if j > k), default=None)
                     if a is not None and b is not None:
                         pos[k] = pos[a] + (pos[b] - pos[a]) * (k - a) / (b - a)
-            left, out, j = min(pos.values()) - 9, [], i + 1
+            left, out, j, above = min(pos.values()) - 9, [], i + 1, ""
             while j < len(rs) and len(out) < 8:
                 name = tidy(" ".join(w[4] for w in rs[j][1] if w[2] < left + 4))
                 vals = [w for w in rs[j][1] if w[2] >= left + 4]
@@ -130,7 +130,10 @@ def stat_table(rs):
                     if abs(pos[k] - c) < 13 and cell(w[4]):
                         st[STATS[k]] = cell(w[4])
                 if len(st) >= 7:
-                    out.append({"name": name, "stats": st})
+                    out.append({"name": tidy(above + " " + name) if above else name, "stats": st})
+                    above = ""
+                elif out and not above and not vals and re.fullmatch(r"[A-Z][\w' -]{3,30}", name) and j + 1 < len(rs) and rs[j + 1][0] - rs[j][0] < 15 and sum(1 for w in rs[j + 1][1] if w[2] >= left + 4 and cell(w[4])) >= 7:
+                    above = name            # a long name printed over two lines
                 elif out or j > i + 4:
                     break
                 j += 1

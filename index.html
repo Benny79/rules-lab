@@ -103,7 +103,7 @@
   .rf label{display:block;font-size:13.5px;color:var(--dim);margin-top:12px}.rf textarea,.rf .wide{display:block;width:100%;margin-top:4px;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:16px;resize:vertical}.rcell{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}.rcell label{margin-top:6px}.rcell input,.rcell select{display:block;width:100%;margin-top:3px;padding:8px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit}
   .rfx{display:grid;grid-template-columns:1.5fr 1.3fr 70px auto;gap:6px;align-items:center;margin-top:8px}.rfx select,.rfx input{min-width:0;width:100%;padding:8px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit}@media(max-width:480px){.rfx{grid-template-columns:1fr 1fr}}
   .bfg{display:grid;grid-template-columns:minmax(0,1fr);gap:0 40px}@media(min-width:900px){.bfg{grid-template-columns:min(480px,max(380px,calc((100vh - 330px)*.667))) minmax(0,1fr)}.bfg>div:last-child>.res:first-child h2{margin-top:0}}
-  .bfs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin-bottom:10px}.bfs span{color:var(--dim);font-size:14px}.bfs select,.bfp select{width:100%;min-width:0;min-height:44px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);font:inherit;font-size:16px;font-weight:600}.bfs #bf-size{grid-column:1/-1;color:var(--text)}.bfp select{color:var(--text)}
+  .bfs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin-bottom:10px}.bfs span{color:var(--dim);font-size:14px}.bfs select,.bfp select{width:100%;min-width:0;min-height:44px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);font:inherit;font-size:16px;font-weight:600}.bfs{grid-template-columns:repeat(4,minmax(0,1fr))}.bfs>select{grid-column:span 2}.bfs>span{display:none}.bfo{grid-column:span 2;color:var(--dim);font-size:14px}.bfs .bfo select{margin-top:3px;color:var(--text)}.bfp select{color:var(--text)}
   .bfsc{display:flex;justify-content:space-between;align-items:baseline;font:700 19px/1.1 var(--h);margin:0 0 6px;gap:8px}.bfsc b{font-size:34px}.bfsc span:nth-child(2){color:var(--dim);font-size:17px}
   .bfb{position:relative;width:100%;aspect-ratio:48/72;background:#231a2e;border:1px solid var(--line);border-radius:6px;overflow:hidden;user-select:none;-webkit-user-select:none;container-type:inline-size}.bfb svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   #bf-mo circle{stroke:#0f0a16;stroke-width:.14;transition:transform calc(.35s*var(--q,1)),opacity calc(.35s*var(--q,1))}#bf-mo .d{stroke:none;fill:#1b1424}#bf-mo .h{fill:#ffe08a;stroke-width:.12}#bf-mo .gone{opacity:0}#bf-mo .now .b{stroke:var(--text);stroke-width:.26}#bf-mo .aim .b{stroke:#ff5a4a;stroke-width:.4}#bf-mo .may .b{stroke:var(--red);stroke-width:.24}#bf-mo .done{opacity:.75}#bf-mo .drag circle{transition:none}
@@ -179,7 +179,7 @@ Rules change between editions, so check these against your book.</div></details>
     <div id="bf-all" class="bfg" hidden>
       <div>
         <div class="bfs"><select id="bf-a" class="ca" aria-label="Army on the left" onchange="bfPick()"></select><span>against</span><select id="bf-b" class="cb" aria-label="Army on the right" onchange="bfPick()"></select>
-          <select id="bf-size" aria-label="Game size" onchange="bfPick()"></select></div>
+          <label class="bfo">Points<select id="bf-size" onchange="bfPick()"></select></label><label class="bfo">Board Size<select id="bf-bd" onchange="bfPick()"></select></label></div>
         <div class="bfsc" id="bf-sc"></div>
         <div class="bfb" id="bf-board"></div>
         <div class="bfcap" id="bf-cap" aria-live="polite"></div>
@@ -1001,25 +1001,30 @@ async function bfLoad() {
   if (!bfHas()) return;
   const gid = wg.gid, r = await api('/api/battle/' + gid), d = await r.json().catch(() => ({}));
   if (gid !== wg.gid) return;
-  const none = !r.ok || d.empty || !d.board; $('bf-none').hidden = !none; $('bf-all').hidden = none;
+  const none = !r.ok || d.empty || !d.boards; $('bf-none').hidden = !none; $('bf-all').hidden = none;
   if (none) { $('bf-none').textContent = d.empty ? 'Add the Horus Heresy rulebooks under Rulebooks first. The armies come out of them.' : d.error || 'The armies could not be loaded.'; return; }
-  const first = bf.gid !== gid; bf.info = d; bf.gid = gid;
+  const first = bf.gid !== gid, was = bf.info && bf.info.board; bf.info = d; bf.gid = gid; d.board = !first && was || d.boards['6x4'];
   if (first) {
-    bfPause(); bf.g = bf.ed = null; let p = {}; try { p = JSON.parse(localStorage.getItem('rules-bf') || '{}'); } catch (e) {}
+    bfPause(); bf.g = bf.ed = null; let p = {}; try { p = JSON.parse(localStorage.getItem('rules-bf2') || '{}'); } catch (e) {}
     const xs = Object.keys(d.armies[d.sizes[0]]), o = xs.map(x => '<option>' + wgE(x) + '</option>').join('');
-    $('bf-a').innerHTML = $('bf-b').innerHTML = o; $('bf-size').innerHTML = d.sizes.map(s => '<option value="' + s + '">' + s.toLocaleString('en-US') + ' points, ' + Math.max(d.board.w, d.board.h) / 12 + ' x ' + Math.min(d.board.w, d.board.h) / 12 + ' foot board</option>').join('');
-    $('bf-a').value = xs.includes(p.a) ? p.a : xs[0]; $('bf-b').value = xs.includes(p.b) ? p.b : xs[1]; $('bf-size').value = d.sizes.includes(+p.size) ? p.size : d.sizes[d.sizes.length - 1];
+    $('bf-a').innerHTML = $('bf-b').innerHTML = o; $('bf-size').innerHTML = d.sizes.map(s => '<option value="' + s + '">' + s.toLocaleString('en-US') + '</option>').join('');
+    $('bf-bd').innerHTML = Object.entries(d.boards).map(([k, b]) => '<option value="' + k + '">' + wgE(b.name.split(',')[0]) + '</option>').join('');
+    $('bf-a').value = xs.includes(p.a) ? p.a : xs[0]; $('bf-b').value = xs.includes(p.b) ? p.b : xs[1]; $('bf-size').value = d.sizes.includes(+p.size) ? p.size : 2000; $('bf-bd').value = p.board in d.boards ? p.board : '6x4'; bfFits();
     bfDraw();
   }
   bfSide(); bfPoll();
 }
-function bfPick() { bfPause(); bf.g = bf.ed = null; bf.msg = ''; try { localStorage.setItem('rules-bf', JSON.stringify({a: $('bf-a').value, b: $('bf-b').value, size: $('bf-size').value})); } catch (e) {} bfDraw(); }
-const bfSet = () => ({size: +$('bf-size').value, armies: [$('bf-a').value, $('bf-b').value]});
+function bfFits() {        // which boards the armies fit on; the picked one gives way when they don't
+  const n = +$('bf-size').value, b = $('bf-bd'); [...b.options].forEach(o => { const x = bf.info.boards[o.value]; o.disabled = x.most < n; o.textContent = x.name.split(',')[0] + (o.disabled ? ' (up to ' + x.most.toLocaleString('en-US') + ' points)' : ''); });
+  if (b.selectedOptions[0].disabled) b.value = [...b.options].find(o => !o.disabled).value; if (!bf.g) bf.info.board = bf.info.boards[b.value];
+}
+function bfPick() { bfPause(); bf.g = bf.ed = null; bf.msg = ''; bfFits(); try { localStorage.setItem('rules-bf2', JSON.stringify({board: $('bf-bd').value, a: $('bf-a').value, b: $('bf-b').value, size: $('bf-size').value})); } catch (e) {} bfDraw(); }
+const bfSet = () => ({size: +$('bf-size').value, board: $('bf-bd').value, armies: [$('bf-a').value, $('bf-b').value]});
 async function bfNew(mine) {
   if (bf.wait) return; bfPause(); bf.wait = true; bf.ed = null; bf.msg = ''; bfCtl();
   const d = await bfPost('play', Object.assign(bfSet(), {until: mine ? 'me' : 'end', seat: 0})); bf.wait = false;
   if (!d) return bfDraw();
-  bf.g = d; bf.i = 0; bf.mine = mine ? 0 : null; bfDraw();
+  bf.g = d; bf.info.board = d.board; bf.i = 0; bf.mine = mine ? 0 : null; bfDraw();
   if (mine && d.frames.length < 2) bfTake(); else bfPlay();
 }
 // where everything stands after frame i
@@ -1040,7 +1045,8 @@ function bfGround() {
 }
 function bfDraw() {
   const b = bf.info.board, el = $('bf-board'); el.style.setProperty('--q', bf.timer ? 1 / (bf.sp || 1) : 1);
-  if (!el.dataset.on) { el.innerHTML = bfGround(); el.dataset.on = 1; el.onpointerdown = bfDown; el.addEventListener('touchstart', ev => { const h = bfHit(ev.touches[0]); if (bf.ed && h && bfOwn(h)) ev.preventDefault(); }, {passive: false}); }
+  const bk = b.w + 'x' + b.h; if (el.dataset.b !== bk) { el.innerHTML = bfGround(); el.dataset.b = bk; el.style.aspectRatio = b.w + '/' + b.h; }
+  if (!el.dataset.on) { el.dataset.on = 1; el.onpointerdown = bfDown; el.addEventListener('touchstart', ev => { const h = bfHit(ev.touches[0]); if (bf.ed && h && bfOwn(h)) ev.preventDefault(); }, {passive: false}); }
   if (!bf.g) { el.querySelectorAll('.bfl').forEach(e => e.remove()); $('bf-ov').innerHTML = $('bf-mo').innerHTML = ''; bfFx(); $('bf-sc').innerHTML = ''; bfCap(); bfCtl(); return; }
   const g = bf.g, p = bfPos(), f = bf.ed ? {} : g.frames[bf.i] || {}, pc = (v, t) => (100 * v / t).toFixed(2) + '%';
   const me = bf.ed && bf.ed.moves.find(m => m.id === bf.ed.sel), aims = bf.ed && bf.ed.sel && bf.ed.look && bf.ed.look.aims || {}, mo = $('bf-mo'), key = g.armies.join() + g.size;
@@ -1063,6 +1069,7 @@ function bfDraw() {
     L.innerHTML = wgE(u.short) + (st ? '<br><i>' + st + '</i>' : '');
     L.setAttribute('aria-label', u.legion + ', ' + u.short + (u.with.length ? ' with ' + u.with.join(' and ') : '') + ', ' + q.n + ' of ' + u.models + ' models' + (st ? ', ' + st : ''));
   });
+  bfNames(el, [bf.ed && bf.ed.sel, f.u, f.t]);
   let ov = '';
   if (f.t && p[f.u] && p[f.t] && f.k !== 'move') ov = '<line x1="' + p[f.u].x + '" y1="' + p[f.u].y + '" x2="' + p[f.t].x + '" y2="' + p[f.t].y + '" stroke="' + (f.k === 'shoot' ? '#f3ecf8' : '#ff9d92') + '" stroke-width="' + (f.fx ? .1 : .25) + '"' + (f.fx ? ' opacity=".55"' : '') + ' stroke-dasharray="' + (f.k === 'shoot' ? '.8 .5' : '') + '"/>';
   if (bf.ed && bf.ed.sel && p[bf.ed.sel] && !bf.ed.free) {
@@ -1076,6 +1083,14 @@ function bfDraw() {
   const vp = bf.ed ? bf.ed.st.vp : f.vp || [0, 0], tn = bf.ed ? bf.ed.st.turn : (() => { let t = 1; for (let k = 0; k <= bf.i; k++) { const m = g.frames[k] && g.frames[k].x.match(/^Turn (\d)/); if (m) t = m[1]; } return t; })();
   $('bf-sc').innerHTML = '<span class="ca"><b>' + vp[0] + '</b> ' + wgE(g.armies[0]) + '</span><span>Turn ' + tn + '</span><span class="cb">' + wgE(g.armies[1]) + ' <b>' + vp[1] + '</b></span>';
   bfCap(); bfCtl();
+}
+function bfNames(el, first) {        // big armies: a name that would cover another one waits, the units in action go first
+  const W = el.clientWidth, H = el.clientHeight, put = []; if (!W) return;
+  [...el.querySelectorAll('.bfl')].filter(l => !l.hidden).map(l => [first.includes(l.dataset.id) ? 0 : l.innerHTML.includes('<i>') ? 1 : 2, l]).sort((a, b) => a[0] - b[0]).forEach(([k, l]) => {
+    const w = l.offsetWidth - 6, h = l.offsetHeight - 3, c = l.classList, x = parseFloat(l.style.left) * W / 100 - (c.contains('le') ? 0 : c.contains('ri') ? w : w / 2), y = parseFloat(l.style.top) * H / 100 - (c.contains('up') ? h : 0);
+    const hit = k && put.some(q => x < q[0] + q[2] && q[0] < x + w && y < q[1] + q[3] && q[1] < y + h);
+    l.style.opacity = hit ? 0 : ''; if (!hit) put.push([x, y, w, h]);
+  });
 }
 // ---- shots and blows: drawn once when a moment comes up. The server says which model fires what and what each side fights with.
 const bfLong = f => !!(f && f.fx), BF_LEN = 2.2;      // seconds a shot or a fight stays up
@@ -1279,13 +1294,13 @@ function rpStage(id, from, to) {
   const before = from ? g.frames[from - 1].vp : [0, 0], score = (v, st) => '<span class="' + (st ? 'on' : '') + '"' + (st ? ' style="' + st + '"' : '') + '><b class="ca">' + v[0] + '</b> <i class="ca">' + wgE(g.armies[0]) + '</i><i class="cb r">' + wgE(g.armies[1]) + '</i> <b class="cb">' + v[1] + '</b></span>';
   vp = '<span class="off" style="--w:' + when[since[0][0]].toFixed(2) + 's">' + score(before).slice(15);
   since.forEach(([i, v], z) => { const end = z + 1 < since.length ? when[since[z + 1][0]] : 0; vp += score(v, show(i, end - when[i], !end)); });
-  return [css.join('\n'), '<div class="stage" id="' + id + '" style="--T:calc(' + T.toFixed(2) + 's*var(--q))"><div class="rpsc">' + vp + '</div><div class="bfb">' + bfGround().split('<svg id=')[0] + '<svg viewBox="0 0 ' + b.w + ' ' + b.h + '">' + mo + '<g class="rpl">' + la + '</g>' + fx + '</svg></div><div class="rpcap"><span class="off" style="--w:.7s">' + wgE(from ? 'Get ready' : 'The armies take their places') + '</span>' + cap + '</div></div>'];
+  return [css.join('\n'), '<div class="stage" id="' + id + '" style="--T:calc(' + T.toFixed(2) + 's*var(--q))"><div class="rpsc">' + vp + '</div><div class="bfb" style="aspect-ratio:' + b.w + '/' + b.h + '">' + bfGround().split('<svg id=')[0] + '<svg viewBox="0 0 ' + b.w + ' ' + b.h + '">' + mo + '<g class="rpl">' + la + '</g>' + fx + '</svg></div><div class="rpcap"><span class="off" style="--w:.7s">' + wgE(from ? 'Get ready' : 'The armies take their places') + '</span>' + cap + '</div></div>'];
 }
 function bfReplay() {
   const g = bf.g, title = g.armies.join(' vs '), units = {}, last = g.frames.length - 1;
   for (const id in g.units) { const u = g.units[id]; units[id] = {short: u.short, legion: u.legion, models: u.models, with: u.with, bases: u.bases, boss: u.boss, hero: u.hero}; }
   const data = {info: {board: bf.info.board}, i: 0, ed: null, mine: null, timer: null, g: {size: g.size, armies: g.armies, frames: g.frames, starts: [[0, {units: g.starts[0][1].units.map(u => ({id: u.id, m: u.m, st: u.st, lock: u.lock, hit: u.hit, hurt: u.hurt}))}]], units, over: true}};
-  const fn = [bfPos, bfGround, bfDraw, bfCap, bfArm, bfFx, bfFxDraw, bfTally, bfPause, bfStep, bfPlay, bfSpeed].map(String).join('\n'), val = {bfMid, bfLive, bfLong, bfSpeeds, wgE, esc};
+  const fn = [bfPos, bfGround, bfDraw, bfNames, bfCap, bfArm, bfFx, bfFxDraw, bfTally, bfPause, bfStep, bfPlay, bfSpeed].map(String).join('\n'), val = {bfMid, bfLive, bfLong, bfSpeeds, wgE, esc};
   const js = 'const bf = ' + JSON.stringify(data).replace(/</g, '\\u003c') + ';\nconst $ = id => document.getElementById(id), BF_ST = ' + JSON.stringify(BF_ST) + ', BF_LEN = ' + BF_LEN + ', BF_SH = ' + JSON.stringify(BF_SH) + ', BF_SW = ' + JSON.stringify(BF_SW) + ', BF_ZAP = ' + JSON.stringify(BF_ZAP) + ';\n' +
     Object.keys(val).map(k => { const t = String(val[k]); return /^function/.test(t) ? t : 'const ' + k + ' = ' + t + ';'; }).join('\n') + '\nconst bfDown = null, bfKey = null, bfTap = () => {}, bfHit = () => null, bfOwn = () => false;\n' + fn + '\n' + String(rpCtl).replace('rpCtl', 'bfCtl') +
     '\ndocument.body.classList.add("js"); $("rp-js").hidden = false; $("rp-css").remove(); bfDraw();';
@@ -1298,7 +1313,7 @@ function bfReplay() {
     '.rpn .bfv{gap:4px}.rpn .bfv label{padding:4px 0}.rpn .bn{grid-column:1/-1;grid-template-columns:1fr 1fr;gap:8px}.rplog{margin-top:26px}.rplog h2{font:700 25px/1.1 var(--h);margin:0 0 4px}.rpn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.rpn label{display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:15px;font-weight:600;cursor:pointer}.rpn .b2{display:none}#pz:checked~.rpn .b1{display:none}#pz:checked~.rpn .b2{display:flex}.rpn .b1,.rpn .b2{background:var(--accent);color:#1b1424}' +
     '#pz:checked~.stages *{animation-play-state:paused!important}' + parts.map((p, i) => [1, 2, 3, 5].map(n => { const v = '#v' + n + ':checked~#k' + i + 'x' + n + ':checked~'; return v + '.stages #p' + i + '{display:block}' + v + '.stages .g' + n + '{display:none}' + v + '.rpn label[for=k' + i + 'x' + n + ']{background:var(--now)}'; }).join('')).join('');
   bfFile('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Battle replay: ' + wgE(title) + '</title><style>' + css + over + '\n' + built.map(b => b[0]).join('\n') + '<' + '/style></head><body><div class="rp"><h1>' + wgE(title) + '</h1><p class="bfn">Horus Heresy, about ' + g.size.toLocaleString('en-US') + ' points a side</p>' +
-    '<div id="rp-css"><input type="checkbox" id="pz">' + [1, 2, 3, 5].map(n => '<input type="radio" name="v" id="v' + n + '"' + (n === 1 ? ' checked' : '') + '>').join('') + parts.map((p, i) => [1, 2, 3, 5].map(n => '<input type="radio" name="k" id="k' + i + 'x' + n + '"' + (i || n > 1 ? '' : ' checked') + '>').join('')).join('') + '<div class="stages">' + built.map(b => b[1]).join('') + [1, 2, 3, 5].map(n => '<div class="gate g' + n + '"><div class="rpsc"></div><div class="bfb"><label for="k0x' + n + '">Play the whole battle at ' + n + 'x</label></div><div class="rpcap"><span>Or tap a turn below.</span></div></div>').join('') + '</div><div class="rpn"><label for="pz" class="b1">Pause</label><label for="pz" class="b2">Play</label>' + '<div class="bfv" style="grid-column:auto">' + [1, 2, 3, 5].map(n => '<label for="v' + n + '">' + n + 'x</label>').join('') + '</div>' + [1, 2, 3, 5].map(n => '<div class="bn n' + n + '">' + parts.map((p, i) => '<label for="k' + i + 'x' + n + '"' + (i ? '' : ' style="grid-column:1/-1"') + '>' + wgE(p[0]) + '</label>').join('') + '</div>').join('') + '</div><p class="bfn" style="margin-top:12px">Tap a turn to watch it from its start. To see one again, tap another first.</p></div>' +
+    '<div id="rp-css"><input type="checkbox" id="pz">' + [1, 2, 3, 5].map(n => '<input type="radio" name="v" id="v' + n + '"' + (n === 1 ? ' checked' : '') + '>').join('') + parts.map((p, i) => [1, 2, 3, 5].map(n => '<input type="radio" name="k" id="k' + i + 'x' + n + '"' + (i || n > 1 ? '' : ' checked') + '>').join('')).join('') + '<div class="stages">' + built.map(b => b[1]).join('') + [1, 2, 3, 5].map(n => '<div class="gate g' + n + '"><div class="rpsc"></div><div class="bfb" style="aspect-ratio:' + bf.info.board.w + '/' + bf.info.board.h + '"><label for="k0x' + n + '">Play the whole battle at ' + n + 'x</label></div><div class="rpcap"><span>Or tap a turn below.</span></div></div>').join('') + '</div><div class="rpn"><label for="pz" class="b1">Pause</label><label for="pz" class="b2">Play</label>' + '<div class="bfv" style="grid-column:auto">' + [1, 2, 3, 5].map(n => '<label for="v' + n + '">' + n + 'x</label>').join('') + '</div>' + [1, 2, 3, 5].map(n => '<div class="bn n' + n + '">' + parts.map((p, i) => '<label for="k' + i + 'x' + n + '"' + (i ? '' : ' style="grid-column:1/-1"') + '>' + wgE(p[0]) + '</label>').join('') + '</div>').join('') + '</div><p class="bfn" style="margin-top:12px">Tap a turn to watch it from its start. To see one again, tap another first.</p></div>' +
     '<div id="rp-js" hidden><div class="bfsc" id="bf-sc"></div><div class="bfb" id="bf-board"></div><div class="bfcap" id="bf-cap" aria-live="polite"></div><div id="bf-ctl"></div></div>' + (g.record ? '<div class="rplog"><h2>Full log</h2><p class="bfn">Every step, roll and target number, one turn at a time.</p>' + bfLog(g) + '</div>' : '') + '</div><script>\n' + js + '\n<' + '/script></body></html>\n', 'text/html', 'Battle replay ' + title + '.html');
 }
 function bfTake() {
@@ -1396,13 +1411,13 @@ function bfPractice() {
   } else {
     if (s.state === 'failed') h += '<div class="note warn">The last practice stopped: ' + wgE(s.step) + '</div>';
     if (s.state === 'cut off') h += '<div class="note warn">The last practice was cut off. What it had learned by its last check is kept.</div>';
-    h += '<p>The armies play themselves over and over and keep what wins. It runs on the processor, so the graphics cards stay free.</p>';
+    h += '<p>The armies play themselves over and over, at the points and board size picked above, and keep what wins. It runs on the processor, so the graphics cards stay free.</p>';
   }
   const now = on ? s.now : r.now, base = on ? s.base : r.base;
   if (now && base) h += '<table class="dmg"><thead><tr><th>Wins against an untrained opponent</th><th>Untrained</th><th>Now</th></tr></thead><tbody>' + xs.filter(x => x in now).map(x => '<tr><th>' + wgE(x) + '</th><td>' + wgPct(base[x]) + '</td><td><b>' + wgPct(now[x]) + '</b></td></tr>').join('') + '</tbody></table>';
-  if (!on && r.at) h += '<p style="color:var(--dim);margin-top:8px">' + (r.total || r.games).toLocaleString('en-US') + ' practice games in all. The last session took ' + bfMin(r.minutes) + ', at ' + r.size.toLocaleString('en-US') + ' points.</p>';
+  if (!on && r.at) h += '<p style="color:var(--dim);margin-top:8px">' + (r.total || r.games).toLocaleString('en-US') + ' practice games in all. The last session took ' + bfMin(r.minutes) + ', at ' + r.size.toLocaleString('en-US') + ' points' + (r.board && bf.info.boards[r.board] ? ' on the ' + bf.info.boards[r.board].name.split(',')[0] + ' board' : '') + '.</p>';
   if (!on && r.pairs && Object.keys(r.pairs).length) h += '<details class="bfi"><summary>Who beats whom, both trained</summary><table class="dmg"><tbody>' + Object.entries(r.pairs).map(([k, v]) => { const [a, b] = k.split('|'); return '<tr><th>' + wgE(a) + '</th><td>' + wgPct(v[0] / v[2]) + ' to ' + wgPct(v[1] / v[2]) + '</td><td>' + wgE(b) + '</td></tr>'; }).join('') + '</tbody></table></details>';
-  h += '<div class="bfr">' + (on ? '<button class="btn" onclick="bfAct(this,\'stop\')">Stop and keep what it learned</button>' : '<select id="bf-min" aria-label="How long" style="flex:1 1 150px;width:auto"><option value="10">10 minutes</option><option value="60">1 hour</option><option value="480">8 hours, overnight</option></select><button class="btn primary" onclick="bfAct(this,\'train\',{minutes:+$(\'bf-min\').value,size:+$(\'bf-size\').value})">Start practicing</button>' + (r.at ? '<button class="btn" onclick="confirm(\'Forget everything it practiced? Your lessons stay.\')&&bfAct(this,\'reset\')">Start over</button>' : '')) + '</div></div>';
+  h += '<div class="bfr">' + (on ? '<button class="btn" onclick="bfAct(this,\'stop\')">Stop and keep what it learned</button>' : '<select id="bf-min" aria-label="How long" style="flex:1 1 150px;width:auto"><option value="10">10 minutes</option><option value="60">1 hour</option><option value="480">8 hours, overnight</option></select><button class="btn primary" onclick="bfAct(this,\'train\',{minutes:+$(\'bf-min\').value,size:+$(\'bf-size\').value,board:$(\'bf-bd\').value})">Start practicing</button>' + (r.at ? '<button class="btn" onclick="confirm(\'Forget everything it practiced? Your lessons stay.\')&&bfAct(this,\'reset\')">Start over</button>' : '')) + '</div></div>';
   const v = $('bf-min') && $('bf-min').value; $('bf-pr').innerHTML = h; if (v && $('bf-min')) $('bf-min').value = v;
 }
 async function bfAct(b, act, d) { b.disabled = true; await bfPost(act, d || {}); await bfLoad(); }
