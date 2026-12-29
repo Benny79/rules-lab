@@ -710,6 +710,10 @@ class Side:
     def bulk(self):
         return sum(g["bulk"] * n for g, n in zip(self.u["groups"], self.n))
 
+    def slot(self, i):
+        """The number of the model that is hit next; only a board knows it."""
+        return None
+
     def lose(self, dmg):
         i = self.front()
         if i < 0:
@@ -939,6 +943,9 @@ def hit_rolls(q, tests, g, foe, ctx, melee, own, tally):
     else:
         need, c2 = hit_need(q.get("BS", g["BS"]), ctx["snap"])
         crit = min(crit, c2)
+    rolls = ctx.get("rolls")        # for the page: one 1 or 0 for each Hit Test
+    if rolls is not None and "template" not in r and not 1 <= need <= 6:
+        rolls += [int(need == 0)] * tests
     over, mis = r.get("overload", 0) if not melee else 0, 0
     per = marker("blast", r["blast"], foe.alive(), ctx) if "blast" in r else 1
     plain = crits = rends = 0
@@ -958,6 +965,8 @@ def hit_rolls(q, tests, g, foe, ctx, melee, own, tally):
                 seen.append(x)
             if x <= over:
                 mis += 1
+            if rolls is not None:
+                rolls.append(int(x >= need))
             if x >= need:
                 if x >= crit:
                     crits += per
@@ -1038,7 +1047,7 @@ def wound_rolls(S, AP, D, r, plain, crits, rends, foe, ctx, melee, tally):
 
 def saves(wounds, r, foe, ctx, melee, tally):
     """One wound at a time on the Target Model the owner picked, until it is gone; then the next."""
-    dealt, unsaved, guard_die, log = 0, 0, foe.die, ctx.get("log")
+    dealt, unsaved, guard_die, log, ev = 0, 0, foe.die, ctx.get("log"), ctx.get("ev")        # ev: who saved, and how, for the page
     for ap, dmg in wounds:
         i = foe.front()
         if i < 0:
@@ -1056,6 +1065,8 @@ def saves(wounds, r, foe, ctx, melee, tally):
             x = guard_die()
             said += "%s Save %d+, rolled %d" % (kind, need, x) if log else ""
             if x >= need:
+                if ev is not None:
+                    ev.append((foe, foe.slot(i), kind[0].lower()))
                 if log:
                     log("Saves: " + said + ", saved", 250)
                 continue
@@ -1068,6 +1079,8 @@ def saves(wounds, r, foe, ctx, melee, tally):
             x = guard_die()
             said += "%s %d+, rolled %d. " % ("Shrouded" if shroud < g["fnp"] else "Feel No Pain", guard, x) if log else ""
             if x >= guard:
+                if ev is not None:
+                    ev.append((foe, foe.slot(i), "d"))
                 if log:
                     log("Saves: " + said + "Discarded", 250)
                 continue
@@ -1115,7 +1128,8 @@ def shoot(me, foe, ctx, stats):
         if ctx.get("log"):
             ctx["log"]("Fire Group: %d x %s (%s), Firepower %d each, S %d, AP %s, Damage %d%s" % (n, label, g["name"], q["n"], q["S"], q["AP"] if q["AP"] < 99 else "-", q["D"], names(q["rules"])), 248)
         if ctx.get("used") is not None:
-            ctx["used"].add((gi, c["dist"], q["p"].get("look", "tracer")))
+            c = dict(c, rolls=[])
+            ctx["used"].append((gi, c["dist"], q["p"].get("look", "tracer"), q["n"], c["rolls"]))
         total += strike(q, n * q["n"], g, foe, c, False, own, tab(stats, ("ranged", label)))
     for q, n in own["mis"]:                          # an overloaded weapon turns on its own unit
         if me.alive() > 0:
@@ -1140,7 +1154,7 @@ def names(rules):
     return "; " + ", ".join(x) if x else ""
 
 
-def brawl(a, b, charged, sa, sb, slow=(False, False), hook=None, after=None, log=None, used=None):
+def brawl(a, b, charged, sa, sb, slow=(False, False), hook=None, after=None, log=None, used=None, ev=None, miss=None):
     """One round of combat, Initiative Step by Initiative Step: models killed in an earlier step do not strike, both sides of one step do.
     slow = a side with a status, which always strikes at step 1. On a board, hook(step, [groups that strike, per side]) piles them in and
     says how many of each can strike, and after(step) takes the dead off."""
@@ -1148,7 +1162,7 @@ def brawl(a, b, charged, sa, sb, slow=(False, False), hook=None, after=None, log
     for who, me, foe in ((0, a, b), (1, b, a)):
         for gi, (g, n) in enumerate(zip(me.u["groups"], me.n)):
             if n and g["fights"]:
-                ctx = {"charged": charged == who, "outnumbered": foe.bulk() > me.bulk(), "dist": 0, "g": g, "still": False, "face": "R", "cover": 0, "clump": 3, "volley": False, "die": me.die, "log": log}
+                ctx = {"charged": charged == who, "outnumbered": foe.bulk() > me.bulk(), "dist": 0, "g": g, "still": False, "face": "R", "cover": 0, "clump": 3, "volley": False, "die": me.die, "log": log, "ev": ev}
                 for q, label, _ in choose(g, gi, foe, ctx, True, me):
                     steps.append((1 if slow[who] else q["I"], who, gi, g, q, label, ctx))
     for i, who, gi, g, q, label, ctx in steps:
@@ -1163,7 +1177,7 @@ def brawl(a, b, charged, sa, sb, slow=(False, False), hook=None, after=None, log
         near = hook(init, [{s[2] for s in mine if s[1] == w} for w in (0, 1)]) if hook else None
         now = [(s, min((a, b)[s[1]].n[s[2]], near[s[1]][s[2]]) if near else (a, b)[s[1]].n[s[2]]) for s in mine]        # same step: both sides strike
         for _, who, gi, g in dreams if init == 1 else ():                       # one attack for each model lost in the steps before this one
-            ctx = {"charged": False, "outnumbered": False, "dist": 0, "g": g, "still": False, "face": "R", "cover": 0, "clump": 3, "volley": False, "die": (a, b)[who].die, "log": log}
+            ctx = {"charged": False, "outnumbered": False, "dist": 0, "g": g, "still": False, "face": "R", "cover": 0, "clump": 3, "volley": False, "die": (a, b)[who].die, "log": log, "ev": ev}
             now.append(((1, who, gi, g, ready(dict(g["dreams"], fx=[]), dict(g, reap=0), ctx, True), "Death strike", ctx), start[who][gi] - (a, b)[who].n[gi]))
             (sa, sb)[who].setdefault("init", {})["Death strike"] = {1}
         now = [(s, n) for s, n in now if n and (b, a)[s[1]].alive() > 0]
@@ -1175,7 +1189,7 @@ def brawl(a, b, charged, sa, sb, slow=(False, False), hook=None, after=None, log
             if ctx["outnumbered"] != big[who] and label != "Death strike":
                 ctx = dict(ctx, outnumbered=big[who])
                 q = ready(q["p"], g, ctx, True)
-            c = dict(ctx, **fixed[who])
+            c = dict(ctx, rolls=[] if miss else None, **fixed[who])
             if used:
                 used[who].add(q["p"].get("look", "power" if label == "Death strike" else "blade"))
             if log:
@@ -1184,6 +1198,8 @@ def brawl(a, b, charged, sa, sb, slow=(False, False), hook=None, after=None, log
                 out[who] += strike(q, n * q["n"], g, foe, c, True, {"mis": []}, tab((sa, sb)[who], ("melee", label)))
             else:
                 todo.append((who, g, q, label, c, hit_rolls(q, n * q["n"], g, foe, c, True, {"mis": []}, tab((sa, sb)[who], ("melee", label)))))
+                if miss:
+                    miss[who] += c["rolls"].count(0)
         for k, (who, g, q, label, c, h) in enumerate(todo):
             if log and sum(h):
                 log("For %s with %s:" % (g["name"], label), 268)
