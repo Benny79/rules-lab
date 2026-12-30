@@ -725,11 +725,12 @@ def fighter(cat, card):
 
 class Side:
     """One unit in one battle. The first groups die first, so ordinary models go before specialists and leaders."""
-    __slots__ = ("u", "n", "hurt", "status", "used", "die", "glances", "shock")
+    __slots__ = ("u", "n", "hurt", "status", "used", "die", "glances", "shock", "scars")
 
     def __init__(self, u):
         self.u, self.n, self.hurt, self.status, self.used, self.die = u, [g["n"] for g in u["groups"]], 0, set(), {}, u.get("die", d6)
         self.glances, self.shock = [], set()
+        self.scars = {}         # wounds of a model that fights apart from its unit, for when its turn comes: {group: wounds}
 
     def alive(self):
         return sum(self.n)
@@ -737,6 +738,8 @@ class Side:
     def front(self):
         for i, n in enumerate(self.n):
             if n:
+                if self.scars and i in self.scars:
+                    self.hurt = self.scars.pop(i)
                 return i
         return -1
 
