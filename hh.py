@@ -606,9 +606,22 @@ def simulated(rid, kinds):
     return "quiet" if "unit" in kinds and QUIET.match(k) else "no" if {"unit", "weapon"} & set(kinds) else ""
 
 
+def mended(x):
+    """What scans do to a capital I: "lncandor", "lnfantry". Ids stay as they are."""
+    if isinstance(x, str):
+        return re.sub(r"(?<![A-Za-z])l(?=[nm][a-z]{2})", "I", x)
+    if isinstance(x, list):
+        return [mended(y) for y in x]
+    return {k: v if k == "id" else mended(v) for k, v in x.items()} if isinstance(x, dict) else x
+
+
 def from_reference(ref):
     """The reference file (reference.py) -> what the loadout and the dice work with."""
-    return Catalogue({b["id"]: b for b in ref["books"]}, {x["id"]: x["effects"] for x in ref["rules"] if x.get("effects")}, ref.get("extras"))
+    books = {b["id"]: dict(b, units=mended(b["units"]), weapons=mended(b["weapons"])) for b in ref["books"]}
+    for b in books.values():
+        for w in b["weapons"]:          # two rules run together where the scan lost a bracket: "Breaching (5+ Overload (1)"
+            w["special"] = [y for r in w.get("special") or () for y in re.sub(r"\((\w\+) (?=[A-Z])", r"(\1)\n", r).split("\n")]
+    return Catalogue(books, {x["id"]: x["effects"] for x in ref["rules"] if x.get("effects")}, ref.get("extras"))
 
 
 def rule_key(t):
