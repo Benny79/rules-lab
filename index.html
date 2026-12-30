@@ -119,6 +119,9 @@
   .bfcap{min-height:86px;padding:9px 2px 4px;font-size:16px;line-height:1.35}.bfcap small{display:block;color:var(--dim);font-size:14px}
   .bfn{margin:8px 0 0;font-size:.85rem;color:var(--dim)}.bfr{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bfr .btn{flex:1 1 auto;min-height:46px;font-size:15px;font-weight:600}.bfr input[type=range]{flex:1 0 100%;accent-color:#9d8bb0;min-height:30px;margin:0}.bfr label{flex:1 0 100%;display:flex;gap:9px;align-items:center;min-height:36px;font-size:15px}.bfr input[type=checkbox]{width:20px;height:20px;accent-color:#9d8bb0}
   .bfp .dmg{font-size:15.5px}.bfp p{margin:4px 0 8px;font-size:15px}.bfi{border-bottom:1px solid var(--line)}.bfi summary{min-height:46px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:16.5px;cursor:pointer;list-style:none}.bfi summary::-webkit-details-marker{display:none}.bfi summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--dim)}.bfi[open]>summary::after,.bfcv[open]>summary::after{content:"\2212"}
+  .owp{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.owp label{display:block;color:var(--dim);font-size:14px;margin-top:8px}.owp label>select,.owp label>input,.owp>select{width:100%;min-height:44px;margin-top:3px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:16px}
+  .ow2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0 10px}.owt{position:sticky;top:var(--hd,0px);z-index:3;background:var(--card);padding:10px 0 6px;margin-top:8px}.owt b{font-size:19px;font-variant-numeric:tabular-nums}.owt .pbar{margin:6px 0 0}.owt.over b{color:var(--red)}
+  .owr{font-weight:600;margin:16px 0 2px;font-size:14px;color:var(--dim)}.owu{border-top:1px solid var(--line)}.owu.j{margin-left:18px}.owu>button{display:flex;gap:10px;align-items:baseline;width:100%;min-height:48px;padding:10px 0;background:none;border:0;color:var(--text);font:inherit;font-size:16px;text-align:left;cursor:pointer}.owu>button span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.owu>button small{display:block;color:var(--dim);font-size:14px}.owu>button b{font-variant-numeric:tabular-nums}.owu>div{padding:0 0 14px}
   .bfx{padding:10px 0 14px;border-top:1px solid #3a2d48}.bfx b{font-size:15.5px}.bfx p{margin:3px 0 8px;color:var(--dim);font-size:14.5px}.bfx .bt{display:flex;flex-wrap:wrap;gap:8px}.bfx .btn{min-height:42px;font-size:14.5px}
   @media(max-width:440px){.tab{padding:8px 6px 9px;font-size:14.5px}h1{font-size:23px!important}}
   @media(max-width:335px){nav .tab{font-size:12.5px!important}}
@@ -187,6 +190,7 @@ Rules change between editions, so check these against your book.</div></details>
         <details class="lg" id="bf-log" ontoggle="bfLogOpen()" hidden><summary>Read the battle log</summary><div></div></details>
       </div>
       <div>
+        <div class="res"><h2 id="ow-h">Your armies</h2></div><div id="bf-ow"></div>
         <div class="res"><h2>What can be played</h2></div><div id="bf-cv"></div>
         <div class="res"><h2>Practice</h2></div><div id="bf-pr"></div>
         <div class="res"><h2 id="bf-ih">Issues for you</h2></div><div id="bf-is"></div>
@@ -359,7 +363,8 @@ function wgAddW(s) { (wg[s].weapons = wg[s].weapons || []).push({name: '', kind:
 // ---- Horus Heresy units: the server applies the page's options and says what is still allowed; this only draws the card
 wg.cards = {}; wg.seq = {a: 0, b: 0};
 const wgHead = s => '<div class="tkttl">' + WG_SIDE[s] + '</div><div class="row" style="margin-top:0"><label style="flex:1 1 180px;min-width:0">Army<select id="wg-army-' + s + '" style="width:100%" onblur="setTimeout(wgPickers)" onchange="wgArmy(\'' + s + '\',this.value)"></select></label><label style="flex:1 1 180px;min-width:0">Unit<select id="wg-pick-' + s + '" style="width:100%" onblur="setTimeout(wgPickers)" onchange="wgLoadUnit(\'' + s + '\',this.value)"></select></label></div>';
-async function hhAsk(s, build) {   // build: what is wanted; the answer holds what is legal
+async function hhAsk(s, build) {   // 'ow' is the army builder's own copy of the options
+  if (s === 'ow') return owBuild(build);   // build: what is wanted; the answer holds what is legal
   const u = wg[s], n = ++wg.seq[s], gid = wg.gid;
   const r = await api('/api/loadout', {method: 'POST', body: JSON.stringify({bid: u.bid, i: u.i, build: build || undefined})}).catch(() => null);
   const d = r ? await r.json().catch(() => ({})) : {};
@@ -379,6 +384,18 @@ function hhPick(s, id, old, now, n) {   // old, now: choice numbers or null
   if (now != null && n > 0) { const h = b.picks.find(p => p[0] === id && p[1] === now); if (h) h[2] += n; else b.picks.push([id, now, n]); }
   hhAsk(s, b);
 }
+function hhOpts(c, q) {   // the swaps and extras of a unit, one box each
+  return c.options.map(o => {
+    const sel = (cur, n) => '<select style="flex:1 1 150px;min-width:0" aria-label="' + wgE(o.text) + '" onchange="hhPick(' + q + ',\'' + o.id + '\',' + (cur == null ? 'null' : cur) + ',this.value===\'\'?null:+this.value,' + n + ')"><option value="">' + (cur == null && o.picks.length ? 'Add another...' : 'None') + '</option>' +
+      o.choices.map((x, k) => '<option value="' + k + '"' + (k === cur ? ' selected' : '') + (x.off ? ' disabled' : '') + '>' + wgE(x.label) + (x.cost ? ' +' + x.cost : '') + '</option>').join('') + '</select>';
+    const used = o.picks.reduce((n, p) => n + p[1] * (o.cap ? o.choices[p[0]].w : 1), 0), all = o.all ? Math.max(o.max, 1) : 1;
+    let t = '<div class="ftreq" style="margin-top:8px"><div class="ftmsg">' + wgE(o.text) + (o.id.split('.')[1] > 0 || (c.options.some(z => z !== o && z.text === o.text)) ? ' <b>(' + wgE(o.drop.join(', ')) + ')</b>' : '') + '</div>';
+    if (!o.max && !o.picks.length) return t + '<div class="ftmsg" style="opacity:.75">Not now: ' + wgE(o.why) + '</div></div>';
+    o.picks.forEach(p => { t += '<div class="row" style="margin-top:6px;align-items:center">' + (o.max > 1 && !o.all && !o.cap ? '<input type="number" inputmode="numeric" aria-label="How many" min="0" max="' + (o.max - used + p[1]) + '" value="' + p[1] + '" style="width:58px" onchange="hhPick(' + q + ',\'' + o.id + '\',' + p[0] + ',' + p[0] + ',Math.min(+this.value,' + (o.max - used + p[1]) + '))">' : p[1] > 1 ? '<span class="ftmsg">' + p[1] + ' x</span>' : '') + sel(p[0], p[1]) + '</div>'; });
+    if (used < o.max && !(o.all && o.picks.length)) t += '<div class="row" style="margin-top:6px">' + sel(null, all) + '</div>' + (o.max > 1 && !o.all ? '<div class="ftmsg">up to ' + o.max + (o.picks.length ? ', ' + (o.max - used) + ' left' : '') + '</div>' : '');
+    return t + '</div>';
+  });
+}
 const HH_ST = {SAV: 'Sv', INV: 'Inv', LD: 'Ld', CL: 'Cl', WP: 'Wp', IN: 'Int', F: 'Front', Sd: 'Side', R: 'Rear', TC: 'Carries'};
 function hhUnit(s) {
   const u = wg[s], c = wg.cards[s], q = "'" + s + "'";
@@ -395,16 +412,7 @@ function hhUnit(s) {
         '<div class="ftmsg">' + ['M', 'WS', 'BS', 'S', 'T', 'W', 'I', 'A', 'F', 'Sd', 'R', 'HP', 'SAV', 'INV'].filter(k => t.stats[k] && !t.lost.includes(k)).map(k => (HH_ST[k] || k) + '&nbsp;' + wgE(t.stats[k])).join(' &middot; ') + '</div>' +
         (t.lost.length ? '<div class="note warn">The scan lost ' + (t.lost.length > 1 ? 'these numbers' : 'this number') + '. Type what page ' + (c.printed || c.page) + ' says' + (t.lost.includes('M') ? ' (0 for a dash)' : '') + (window.RULES_ONLINE ? '' : ', and it is kept for next time') + ':</div><div class="row">' + t.lost.map(k => '<label>' + (HH_ST[k] || k) + '<input inputmode="numeric" style="width:58px" value="' + wgE(t.stats[k] || '') + '" onchange="hhStat(' + q + ',' + i + ',\'' + k + '\',this.value)"></label>').join('') + '</div>' : '') + '</div>';
     });
-    const opts = c.options.map(o => {
-      const sel = (cur, n) => '<select style="flex:1 1 150px;min-width:0" aria-label="' + wgE(o.text) + '" onchange="hhPick(' + q + ',\'' + o.id + '\',' + (cur == null ? 'null' : cur) + ',this.value===\'\'?null:+this.value,' + n + ')"><option value="">' + (cur == null && o.picks.length ? 'Add another...' : 'None') + '</option>' +
-        o.choices.map((x, k) => '<option value="' + k + '"' + (k === cur ? ' selected' : '') + (x.off ? ' disabled' : '') + '>' + wgE(x.label) + (x.cost ? ' +' + x.cost : '') + '</option>').join('') + '</select>';
-      const used = o.picks.reduce((n, p) => n + p[1] * (o.cap ? o.choices[p[0]].w : 1), 0), all = o.all ? Math.max(o.max, 1) : 1;
-      let t = '<div class="ftreq" style="margin-top:8px"><div class="ftmsg">' + wgE(o.text) + (o.id.split('.')[1] > 0 || (c.options.some(z => z !== o && z.text === o.text)) ? ' <b>(' + wgE(o.drop.join(', ')) + ')</b>' : '') + '</div>';
-      if (!o.max && !o.picks.length) return t + '<div class="ftmsg" style="opacity:.75">Not now: ' + wgE(o.why) + '</div></div>';
-      o.picks.forEach(p => { t += '<div class="row" style="margin-top:6px;align-items:center">' + (o.max > 1 && !o.all && !o.cap ? '<input type="number" inputmode="numeric" aria-label="How many" min="0" max="' + (o.max - used + p[1]) + '" value="' + p[1] + '" style="width:58px" onchange="hhPick(' + q + ',\'' + o.id + '\',' + p[0] + ',' + p[0] + ',Math.min(+this.value,' + (o.max - used + p[1]) + '))">' : p[1] > 1 ? '<span class="ftmsg">' + p[1] + ' x</span>' : '') + sel(p[0], p[1]) + '</div>'; });
-      if (used < o.max && !(o.all && o.picks.length)) t += '<div class="row" style="margin-top:6px">' + sel(null, all) + '</div>' + (o.max > 1 && !o.all ? '<div class="ftmsg">up to ' + o.max + (o.picks.length ? ', ' + (o.max - used) + ' left' : '') + '</div>' : '');
-      return t + '</div>';
-    });
+    const opts = hhOpts(c, q);
     if (opts.length) h += '<details' + (wg.hhopen === false ? '' : ' open') + ' ontoggle="wg.hhopen=this.open" style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Options (' + opts.length + ')</summary>' + opts.join('') + '</details>';
     h += '<div class="it" style="margin-top:12px">What they carry</div>' + c.groups.map(g => '<div class="ftmsg">' + g.n + ' x ' + wgE(g.type) + ': ' + (wgE(g.items.join(', ')) || 'nothing') + '</div>').join('');
     if (c.left_out.length) h += '<details class="ftmsg" style="margin-top:8px"><summary style="cursor:pointer">' + c.left_out.length + ' option' + (c.left_out.length > 1 ? 's' : '') + ' on this page the simulator can\'t apply</summary>' + c.left_out.map(x => '<div style="margin-top:6px">' + wgE(x) + '</div>').join('') + '</details>';
@@ -1007,19 +1015,26 @@ async function bfLoad() {
   const first = bf.gid !== gid, was = bf.info && bf.info.board; bf.info = d; bf.gid = gid; d.board = !first && was || d.boards['6x4'];
   if (first) {
     bfPause(); bf.g = bf.ed = null; let p = {}; try { p = JSON.parse(localStorage.getItem('rules-bf2') || '{}'); } catch (e) {}
-    const xs = Object.keys(d.armies[d.sizes[0]]), o = xs.map(x => '<option>' + wgE(x) + '</option>').join('');
-    $('bf-a').innerHTML = $('bf-b').innerHTML = o; $('bf-size').innerHTML = d.sizes.map(s => '<option value="' + s + '">' + s.toLocaleString('en-US') + '</option>').join('');
+    const xs = Object.keys(d.armies[d.sizes[0]]);
+    $('bf-size').innerHTML = d.sizes.map(s => '<option value="' + s + '">' + s.toLocaleString('en-US') + '</option>').join('');
     $('bf-bd').innerHTML = Object.entries(d.boards).map(([k, b]) => '<option value="' + k + '">' + wgE(b.name.split(',')[0]) + '</option>').join('');
-    $('bf-a').value = xs.includes(p.a) ? p.a : xs[0]; $('bf-b').value = xs.includes(p.b) ? p.b : xs[1]; $('bf-size').value = d.sizes.includes(+p.size) ? p.size : 2000; $('bf-bd').value = p.board in d.boards ? p.board : '6x4'; bfFits();
+    $('bf-size').value = d.sizes.includes(+p.size) ? p.size : 2000; bfArmies(p.a || xs[0], p.b || xs[1]); $('bf-bd').value = p.board in d.boards ? p.board : '6x4'; bfFits();
     bfDraw();
   }
+  else bfArmies($('bf-a').value, $('bf-b').value);
   bfSide(); bfPoll();
 }
+function bfArmies(a, b) {     // the ready-made armies, and your own that were made for these points
+  const xs = Object.keys(bf.info.armies[bf.info.sizes[0]]), mine = bf.info.own.filter(x => x.limit === +$('bf-size').value).map(x => x.name), o = l => l.map(x => '<option>' + wgE(x) + '</option>').join('');
+  $('bf-a').innerHTML = $('bf-b').innerHTML = mine.length ? '<optgroup label="Your armies">' + o(mine) + '</optgroup><optgroup label="Ready-made">' + o(xs) + '</optgroup>' : o(xs);
+  const ok = (x, d) => xs.includes(x) || mine.includes(x) ? x : d; $('bf-a').value = ok(a, xs[0]); $('bf-b').value = ok(b, xs[1]);
+}
+const bfLegion = x => (bf.info.own.find(o => o.name === x) || {legion: x}).legion;
 function bfFits() {        // which boards the armies fit on; the picked one gives way when they don't
-  const n = +$('bf-size').value, b = $('bf-bd'), both = [$('bf-a').value, $('bf-b').value]; [...b.options].forEach(o => { const x = bf.info.boards[o.value], m = Math.min(x.most, ...both.map(a => (x.tight || {})[a] || 9999)); o.disabled = m < n; o.textContent = x.name.split(',')[0] + (o.disabled ? ' (up to ' + m.toLocaleString('en-US') + ' points)' : ''); });
+  const n = +$('bf-size').value, b = $('bf-bd'), both = [$('bf-a').value, $('bf-b').value].map(bfLegion); [...b.options].forEach(o => { const x = bf.info.boards[o.value], m = Math.min(x.most, ...both.map(a => (x.tight || {})[a] || 9999)); o.disabled = m < n; o.textContent = x.name.split(',')[0] + (o.disabled ? ' (up to ' + m.toLocaleString('en-US') + ' points)' : ''); });
   if (b.selectedOptions[0].disabled) b.value = [...b.options].find(o => !o.disabled).value; if (!bf.g) bf.info.board = bf.info.boards[b.value];
 }
-function bfPick() { bfPause(); bf.g = bf.ed = null; bf.msg = ''; bfFits(); try { localStorage.setItem('rules-bf2', JSON.stringify({board: $('bf-bd').value, a: $('bf-a').value, b: $('bf-b').value, size: $('bf-size').value})); } catch (e) {} bfDraw(); }
+function bfPick() { bfPause(); bfArmies($('bf-a').value, $('bf-b').value); bf.g = bf.ed = null; bf.msg = ''; bfFits(); try { localStorage.setItem('rules-bf2', JSON.stringify({board: $('bf-bd').value, a: $('bf-a').value, b: $('bf-b').value, size: $('bf-size').value})); } catch (e) {} bfDraw(); }
 const bfSet = () => ({size: +$('bf-size').value, board: $('bf-bd').value, armies: [$('bf-a').value, $('bf-b').value]});
 async function bfNew(mine) {
   if (bf.wait) return; bfPause(); bf.wait = true; bf.ed = null; bf.msg = ''; bfCtl();
@@ -1538,7 +1553,7 @@ async function bfGo(only) {
 }
 // ---- the right-hand side
 const bfMin = m => m >= 90 ? wgN(m / 60) + ' hours' : m >= 1 ? Math.round(m) + (Math.round(m) === 1 ? ' minute' : ' minutes') : 'under a minute';
-function bfSide() { bfPractice(); bfIssues(); bfRest(); }
+function bfSide() { if (!ow.l) owDraw(); bfPractice(); bfIssues(); bfRest(); }
 function bfPractice() {
   const s = bf.info.status, r = bf.info.results || {}, on = ['running', 'starting'].includes(s.state), xs = Object.keys(bf.info.armies[bf.info.sizes[0]]); let h = '<div class="bfp">';
   if (on) {
@@ -1583,8 +1598,76 @@ function bfCover() {
   $('bf-cv').innerHTML = '<p>The share of each army\'s rules that the battlefield doesn\'t know yet:</p>' + Object.keys(c).map(a => {
     const x = c[a], n = x.rules.yes.length + x.rules.idle.length + x.rules.no.length, pc = Math.round(100 * x.rules.no.length / n), k = 'cv' + a.replace(/\W/g, '');
     return '<details class="bfi"' + (bf.open[k] ? ' open' : '') + ' ontoggle="bf.open.' + k + '=this.open"><summary><span class="cvn">' + wgE(a) + '</span><span class="cvb" aria-hidden="true"><i style="width:' + pc + '%"></i></span><b>' + pc + '%</b></summary><div class="bfx">' +
-      '<p>That is ' + x.rules.no.length + ' of the ' + n + ' rules in its whole book. For the units in its army lists it is ' + x.lists[0] + ' of ' + x.lists[1] + (x.lists[0] ? ': ' + wgE(x.lists[2].join(', ')) : '') + '.</p>' + list('Units in its army lists', x.now) + list('Units it knows, but in no list yet', x.could) + list('Units that can\'t play', x.no) + list('Rules not known', x.rules.no) + list('Rules played', x.rules.yes) + list('Rules that don\'t matter here', x.rules.idle, 'They are about Challenges, Reserves, Flyers or picking an army.') + '</div></details>';
+      '<p>That is ' + x.rules.no.length + ' of the ' + n + ' rules in its whole book. For the units in its army lists it is ' + x.lists[0] + ' of ' + x.lists[1] + (x.lists[0] ? ': ' + wgE(x.lists[2].join(', ')) : '') + '.</p>' + list('Units in its army lists', x.now) + list('More units for an army of your own', x.could) + list('Units that can\'t play', x.no) + list('Rules not known', x.rules.no) + list('Rules played', x.rules.yes) + list('Rules that don\'t matter here', x.rules.idle, 'They are about Challenges, Reserves, Flyers or picking an army.') + '</div></details>';
   }).join('');
+}
+// ---- your own armies: pick units, options and who joins whom. The server (battle.own, muster.judge) says what it costs and whether it is legal
+const ow = {l: null, r: null, shop: {}, open: -1, seq: 0, msg: ''};
+const OW_ROLE = ['Warlord', 'High Command', 'Command', 'Retinue', 'Elites', 'War-engine', 'Troops', 'Support', 'Lord of War', 'Transport', 'Heavy Assault', 'Heavy Transport', 'Armour', 'Recon', 'Fast Attack'];
+function owDraw() {
+  const el = $('bf-ow'); el.style.setProperty('--hd', document.querySelector('.top').offsetHeight - 1 + 'px'); const n = x => x.toLocaleString('en-US'), sel = (l, v, f) => l.map(x => '<option value="' + wgE(x[0]) + '"' + (x[0] === v ? ' selected' : '') + '>' + wgE(x[1]) + '</option>').join('');
+  if (!ow.l) {
+    const xs = bf.info.own, names = Object.keys(bf.info.armies[bf.info.sizes[0]]);
+    el.innerHTML = (xs.length ? xs.map(x => '<div class="bfx"><b>' + wgE(x.name) + '</b><p>' + wgE(x.legion) + ', ' + n(x.limit) + ' points</p><div class="bt"><button class="btn" data-i="' + wgE(x.id) + '" onclick="owEdit(this.dataset.i)">Change</button><button class="btn" data-i="' + wgE(x.id) + '" onclick="owDrop(this.dataset.i)">Delete</button></div></div>').join('') : '<p>Pick your own units and weapons, and play the army on the board. It is checked against the Detachments in the book.</p>') +
+      '<div class="owp" style="margin-top:10px"><div class="ow2"><label>Army<select id="ow-n">' + sel(names.map(x => [x, x])) + '</select></label><label>Points<select id="ow-s">' + sel(bf.info.sizes.map(x => [String(x), n(x)]), String($('bf-size').value || 2000)) + '</select></label></div><div class="bfr"><button class="btn primary" onclick="owNew(this,true)">Start from the ready-made list</button><button class="btn" onclick="owNew(this)">Start empty</button></div></div>';
+    return;
+  }
+  const L = ow.l, r = ow.r;
+  let h = '<div class="owp"><label>Name<input id="ow-name" maxlength="40" value="' + wgE(L.name) + '" oninput="ow.l.name=this.value" placeholder="My ' + wgE(L.legion) + '"></label>';
+  if (!r) { el.innerHTML = h + '<p>Working it out...</p></div>'; return; }
+  const left = L.limit - r.points;
+  h += '<div class="owt' + (left < 0 ? ' over' : '') + '"><b>' + n(r.points) + '</b> of ' + n(L.limit) + ' points, ' + (left < 0 ? n(-left) + ' too many' : n(left) + ' left') + '<div class="pbar"><i style="width:' + Math.min(100, 100 * r.points / L.limit) + '%"></i></div></div>';
+  h += L.units.length ? r.wrong.length ? '<div class="note warn">Not legal yet:' + r.wrong.map(x => '<div style="margin-top:4px">' + wgE(x) + '</div>').join('') + '</div>' : '<div class="note">Legal by the book.</div>' : '';
+  // units by role, characters under the unit they joined
+  const row = (u, i, j) => {
+    const x = r.units[i], on = ow.open === i, w = [x.models > 1 ? x.models + ' models' : '', x.psy, x.rank, x.prime].filter(Boolean).join(', ');
+    let t = '<div class="owu' + (j ? ' j' : '') + '"><button aria-expanded="' + on + '" onclick="owOpen(' + i + ')"><span>' + wgE(x.name) + '<small>' + wgE((j ? 'joins it' + (w ? ', ' : '') : '') + w) + '</small></span><b>' + x.points + '</b></button>';
+    if (x.bad) t += '<div class="note warn">' + wgE(x.bad) + '</div>';
+    if (on) t += '<div>' + owUnit(i) + '</div>';
+    return t + '</div>' + (j ? '' : L.units.map((v, k) => r.units[k].with === i ? row(v, k, true) : '').join(''));
+  };
+  OW_ROLE.concat('').forEach(role => { const at = L.units.map((u, i) => i).filter(i => r.units[i].role === role && r.units[i].with == null); if (at.length) h += '<div class="owr">' + (role || 'Can\'t play') + '</div>' + at.map(i => row(L.units[i], i)).join(''); });
+  const shop = ow.shop[L.legion] || [];
+  h += '<label style="margin-top:16px">Add a unit<select id="ow-add" onchange="owAdd(this.value)"><option value="">Pick a unit...</option>' + OW_ROLE.map(role => { const o = shop.filter(x => x.role === role); return o.length ? '<optgroup label="' + role + '">' + o.map(x => '<option value="' + wgE(x.u) + '"' + (x.bad ? ' disabled' : '') + '>' + wgE(x.name) + (x.bad ? ' (' + wgE(x.bad) + ')' : ', ' + x.points) + '</option>').join('') + '</optgroup>' : ''; }).join('') + '</select></label>';
+  if (r.detachments.length) h += '<details class="bfcv" ontoggle="ow.det=this.open"' + (ow.det ? ' open' : '') + '><summary>Detachments <span class="pill">' + r.detachments.length + '</span></summary><ul>' + r.detachments.map(d => '<li>' + wgE(d[0]) + (d[2] ? ', with Logistical Benefit' : '') + ': <span>' + wgE(d[1].join(', ')) + '</span></li>').join('') + '</ul></details>';
+  if (r.skipped.length) h += '<details class="bfcv"><summary>Rules the board skips <span class="pill">' + r.skipped.length + '</span></summary><ul>' + r.skipped.map(x => '<li>' + wgE(x) + '</li>').join('') + '</ul></details>';
+  h += (ow.msg ? '<div class="note warn">' + wgE(ow.msg) + '</div>' : '') + '<div class="bfr"><button class="btn primary" onclick="owKeep(this)">Save</button><button class="btn" onclick="owKeep(this,true)">Save and play</button><button class="btn" onclick="owClose()">Close</button></div></div>';
+  el.innerHTML = h;
+}
+function owUnit(i) {
+  const u = ow.l.units[i], x = ow.r.units[i], c = ow.r.card; let t = '';
+  const pick = (k, name, l, v) => l.length ? '<label>' + name + '<select onchange="owSet(' + i + ',\'' + k + '\',this.value)">' + '<option value="">' + (k === 'with' ? 'Stays on its own' : 'None') + '</option>' + l.map(o => '<option value="' + wgE(o[0]) + '"' + (String(o[0]) === String(v) ? ' selected' : '') + '>' + wgE(o[1]) + '</option>').join('') + '</select></label>' : '';
+  if (x.solo) t += pick('with', 'Joins', ow.l.units.map((v, k) => [k, ow.r.units[k].name + (ow.r.units.filter(q => q.name === ow.r.units[k].name).length > 1 ? ', number ' + (1 + ow.r.units.slice(0, k).filter(q => q.name === ow.r.units[k].name).length) : '')]).filter(o => o[0] !== i && ow.r.units[o[0]].takes && !ow.r.units[o[0]].solo), x.with == null ? '' : x.with);
+  if (c) t += c.types.map((y, k) => y.max > y.min ? '<label>' + wgE(y.name) + ', ' + y.min + ' to ' + y.max + '<input type="number" inputmode="numeric" min="' + y.min + '" max="' + y.max + '" value="' + y.n + '" onchange="hhCount(\'ow\',' + k + ',this.value)"></label>' : '').join('');
+  if (x.arcana) t += pick('psy', 'Arcana, 10 points', bf.info.arcana.map(a => [a, a]), x.psy);
+  t += pick('rank', 'Household Rank', x.ranks.map(a => [a, a + ': ' + bf.info.ranks[a]]), x.rank) + pick('prime', 'Prime Advantage, needs a Prime Slot', x.primes.map(a => [a, a + ': ' + bf.info.primes[a]]), x.prime);
+  if (c) t += (c.bad.length ? '<div class="note warn">Taken off again, because the page does not allow it: ' + wgE(c.bad.join('; ')) + '</div>' : '') + hhOpts(c, "'ow'").join('') + '<p style="margin-top:10px">' + c.groups.map(g => g.n + ' x ' + wgE(g.type) + ': ' + (wgE(g.items.join(', ')) || 'nothing')).join('<br>') + '</p>';
+  return t + '<div class="bfr"><button class="btn" onclick="owCopy(' + i + ')">Add another like it</button><button class="btn" onclick="owCut(' + i + ')">Remove</button></div>';
+}
+async function owAsk() {     // every change is worked out by the server; only the last answer counts
+  const n = ++ow.seq, d = await bfPost('list', {list: ow.l, open: ow.open}); if (n !== ow.seq || !ow.l) return;
+  if (d) { ow.r = d; wg.cards.ow = d.card; } owDraw();
+}
+async function owShop(legion, size) { const d = await bfPost('shop', {legion, size}); if (d) ow.shop[legion] = d.units; return d; }
+async function owNew(b, full) {
+  const legion = $('ow-n').value, limit = +$('ow-s').value; b.disabled = true; const d = await owShop(legion, full ? limit : 0); b.disabled = false; if (!d) return;
+  ow.l = Object.assign({id: '', name: '', legion, limit, units: []}, d.ready || {}); ow.r = null; ow.open = -1; ow.msg = ''; owDraw(); owAsk();
+}
+async function owEdit(id) { const x = bf.info.own.find(o => o.id === id); if (!x) return; ow.l = JSON.parse(JSON.stringify(x)); ow.r = null; ow.open = -1; ow.msg = ''; owDraw(); if (!ow.shop[x.legion]) await owShop(x.legion, 0); owAsk(); }
+async function owDrop(id) { const x = bf.info.own.find(o => o.id === id); if (x && confirm('Delete ' + x.name + '?') && await bfPost('drop', {id})) bfLoad(); }
+function owOpen(i) { ow.open = ow.open === i ? -1 : i; wg.cards.ow = null; ow.r.card = null; owAsk(); }
+function owAdd(u) { if (!u) return; ow.l.units.push({u, build: null, with: null, psy: '', rank: '', prime: ''}); ow.open = ow.l.units.length - 1; owAsk(); }
+function owCopy(i) { ow.l.units.push(Object.assign(JSON.parse(JSON.stringify(ow.l.units[i])), {with: null})); ow.open = ow.l.units.length - 1; owAsk(); }
+function owCut(i) { ow.l.units.splice(i, 1); ow.l.units.forEach(u => { if (u.with === i) u.with = null; else if (u.with > i) u.with--; }); ow.open = -1; owAsk(); }
+function owSet(i, k, v) { ow.l.units[i][k] = k === 'with' ? (v === '' ? null : +v) : v; owAsk(); }
+function owBuild(b) { ow.l.units[ow.open].build = {counts: b.counts, picks: b.picks}; owAsk(); }
+function owClose() { ow.l = ow.r = null; ow.open = -1; owDraw(); $('ow-h').scrollIntoView({block: 'nearest'}); }
+async function owKeep(b, play) {
+  if (!ow.l.name.trim()) ow.l.name = 'My ' + ow.l.legion;
+  let n = ow.l.name.trim(), k = 2; while (bf.info.own.some(o => o.name.toLowerCase() === ow.l.name.trim().toLowerCase() && o.id !== ow.l.id)) ow.l.name = n + ' ' + k++;
+  b.disabled = true; const d = await bfPost('keep', {list: ow.l}); b.disabled = false; if (!d) return;
+  const l = ow.l; owClose(); await bfLoad();
+  if (play) { $('bf-size').value = l.limit; bfArmies(l.name.trim().replace(/\s+/g, ' '), $('bf-b').value); bfPick(); $('bf-a').scrollIntoView({block: 'center'}); }
 }
 function bfRest() {
   bfCover();
