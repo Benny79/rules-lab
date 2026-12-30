@@ -115,7 +115,7 @@
   @keyframes bfsw{0%,100%{transform:rotate(-34deg)}55%{transform:rotate(4deg)}70%{transform:rotate(-6deg)}}@keyframes bfswr{0%,100%{transform:rotate(34deg)}55%{transform:rotate(-4deg)}70%{transform:rotate(6deg)}}
   @keyframes bfsp{0%,48%{opacity:0}56%{opacity:1}100%{opacity:0}}@keyframes bfpu{0%,100%{transform:translateY(1.1px)}50%{transform:translateY(-.5px)}}@keyframes bfzp{0%,42%{opacity:0}48%{opacity:1}58%{opacity:.25}64%{opacity:1}90%,100%{opacity:0}}
   .bfl{position:absolute;transform:translate(-50%,0);background:none;border:0;padding:1px 3px;white-space:nowrap;font:600 11px/1.15 system-ui,sans-serif;color:var(--text);text-shadow:0 0 3px #1b1424,0 0 3px #1b1424,0 0 3px #1b1424;transition:left calc(.35s*var(--q,1)),top calc(.35s*var(--q,1));-webkit-tap-highlight-color:transparent}.bfl.up{transform:translate(-50%,-100%)}.bfl.le{transform:none}.bfl.le.up{transform:translate(0,-100%)}.bfl.ri{transform:translate(-100%,0)}.bfl.ri.up{transform:translate(-100%,-100%)}.bfl i{color:var(--amber);font-style:normal}.bfl.drag{transition:none}.bfl.can{cursor:grab}
-  .bfv{flex:1 0 100%;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.lg{border-bottom:1px solid var(--line)}.lg summary{min-height:46px;display:flex;align-items:center;font-weight:600;cursor:pointer;gap:10px}.lg summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--dim)}.lg[open]>summary::after{content:"\2212"}.lg h4{margin:16px 0 4px;font-size:15px;color:var(--amber)}.lg p{margin:3px 0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}.lg p i{color:var(--dim);font-style:normal;font-size:12px}.lg ul{margin:0;padding-left:18px}.lg li{margin:5px 0;font-size:15px;line-height:1.45;overflow-wrap:anywhere}.lg summary small{color:var(--dim);font-weight:400;font-size:14px;white-space:nowrap}.lg .sc{margin:14px 0 12px;font-weight:600;font-size:15px}.lgx{margin-top:18px}.lgx>summary{color:var(--dim)}.lg .l1{padding-left:12px}.lg .l2{padding-left:24px}
+  .bfv{flex:1 0 100%;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.lg{border-bottom:1px solid var(--line)}.lg summary{min-height:46px;display:flex;align-items:center;font-weight:600;cursor:pointer;gap:10px}.lg summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--dim)}.lg[open]>summary::after{content:"\2212"}.lg h4{margin:16px 0 4px;font-size:15px;color:var(--amber)}.lg p{margin:3px 0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}.lg p i{color:var(--dim);font-style:normal;font-size:12px}.lg ul{margin:0;padding-left:18px}.lg li{margin:5px 0;font-size:15px;line-height:1.45;overflow-wrap:anywhere}.lg summary small{color:var(--dim);font-weight:400;font-size:14px;white-space:nowrap}.lg .sc{margin:14px 0 12px;font-weight:600;font-size:15px}.lg .how{margin:0}.lg .how summary{display:block;min-height:0;font-weight:400;position:relative;padding:3px 30px 3px 0}.lg .how summary::after{position:absolute;right:4px;top:-1px}.lg .how[open]>summary::after{content:"\2212"}.lg .how>div{margin:4px 0 12px;padding:2px 0 4px 12px;border-left:2px solid var(--line)}.lg h5{margin:12px 0 2px;font-size:14px;font-weight:700}.lg .how p{font-size:14px;margin:4px 0}.lg .how .st{color:var(--amber);font-weight:600;margin-top:12px}.dcs{display:inline-flex;flex-wrap:wrap;gap:3px;margin:0 6px;vertical-align:middle}.lg p .dc{min-width:20px;height:20px;border:1px solid var(--line);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:var(--dim)}.lg p .dc.y{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:700}.nw{font-weight:600}.lgx{margin-top:18px}.lgx>summary{color:var(--dim)}.lg .l1{padding-left:12px}.lg .l2{padding-left:24px}
   .bfcap{min-height:86px;padding:9px 2px 4px;font-size:16px;line-height:1.35}.bfcap small{display:block;color:var(--dim);font-size:14px}
   .bfn{margin:8px 0 0;font-size:.85rem;color:var(--dim)}.bfr{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bfr .btn{flex:1 1 auto;min-height:46px;font-size:15px;font-weight:600}.bfr input[type=range]{flex:1 0 100%;accent-color:#9d8bb0;min-height:30px;margin:0}.bfr label{flex:1 0 100%;display:flex;gap:9px;align-items:center;min-height:36px;font-size:15px}.bfr input[type=checkbox]{width:20px;height:20px;accent-color:#9d8bb0}
   .bfp .dmg{font-size:15.5px}.bfp p{margin:4px 0 8px;font-size:15px}.bfi{border-bottom:1px solid var(--line)}.bfi summary{min-height:46px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:16.5px;cursor:pointer;list-style:none}.bfi summary::-webkit-details-marker{display:none}.bfi summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--dim)}.bfi[open]>summary::after,.bfcv[open]>summary::after{content:"\2212"}
@@ -1231,11 +1231,67 @@ function bfPlay() {
 }
 function bfLogOpen() {         // written only when it is open and the game has changed
   const e = $('bf-log'), g = bf.g; e.hidden = !(g && g.frames.length); if (e.hidden || !e.open || bf.logOf === g.frames && bf.logN === g.frames.length) return;
-  bf.logOf = g.frames; bf.logN = g.frames.length; e.lastElementChild.innerHTML = bfStory(g) + bfMore(g, true);
+  bf.logOf = g.frames; bf.logN = g.frames.length; e.lastElementChild.innerHTML = (g.record && g.frames.some(f => f.r) ? '<p>Open a line with a + to see the dice behind it.</p>' : '') + bfStory(g) + bfMore(g, true);
 }
 function bfMore(g, save) {         // the record for checking, out of the way
   return g.record ? '<details class="lg lgx"><summary>Advanced: every roll and position</summary><p>For checking the game against the rulebook. In <i>1sa-002</i>, 1 is the Battle Turn, sa the army whose turn it is and 002 the line. In 1 (5.8, 4.0), model 1 stands 5.8 inches from the left edge of the board and 4.0 inches from the top.</p>' +
     (save ? '<div class="bfr"><button class="btn" onclick="bfSave()">Save the detailed record</button></div>' : '') + bfLog(g) + '</details>' : '';
+}
+function bfLines(g) {         // the record by line number
+  const L = {}; (g.record || []).forEach(x => x.split('\n').forEach(t => { const m = t.match(/^ *- \[(\S+)\] (.*)$/); if (m) L[m[1]] = m[2].replace(/ \((?:p\. \d+|(?:Liber|Rule)[^()]*\d+)\)$/, ''); })); return L;
+}
+function bfUsed(f, L) {         // an ability that changed an attack and has no line of its own
+  for (let i = 1; i < f.r.length; i += 2) for (let n = f.r[i]; n <= f.r[i + 1]; n++) if (/ declares Rotate Ion Shields/.test(L[f.r[0] + '-' + String(n).padStart(3, '0')] || '')) return 'which rotates its Ion Shields'; return '';
+}
+function bfHow(f, L, who) {         // how a moment came about: weapons, target numbers, dice and saves, from its lines in the record
+  if (!f.r) return ''; const ls = []; for (let i = 1; i < f.r.length; i += 2) for (let n = f.r[i]; n <= f.r[i + 1]; n++) { const t = L[f.r[0] + '-' + String(n).padStart(3, '0')]; if (t) ls.push(t); }
+  if (f.k === 'move' && !ls.some(t => /rolled/.test(t))) return '';
+  if (f.k === 'status' && who) {         // only what led to this one: its own check, and the combat it lost
+    const j = ls.reduce((a, t, i) => t.includes(' Check for ' + who + ' (') || t.startsWith('Repair Test for ' + who + ':') || /^(Glancing Hit|Failed Charge)/.test(t) ? i : a, -1);
+    if (j >= 0) { const w = ls.slice(0, j).filter(t => /for casualties| wins by /.test(t)); ls.splice(0, j, ...w); }
+    if (/^Glancing Hit/.test(ls.find(t => !/for casualties| wins by /.test(t)) || '')) { const w = ls.filter(t => /^Glancing Hit| gains the /.test(t)); ls.splice(0, ls.length, ...w); }
+  }
+  const say = t => wgE(t.replace(/\bS (\d+)/g, 'Strength $1').replace(/\bT (\d+)/g, 'Toughness $1').replace(/\bI (\d+)/g, 'Initiative $1').replace(/\bM (\d+)/g, 'Movement $1').replace(/Armour/g, 'Armor')), many = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+  const die = (r, ok) => '<span class="dcs">' + r.map(n => '<i class="dc' + (ok(+n) ? ' y' : '') + '">' + n + '</i>').join('') + '</span>', nums = t => t.match(/\d+/g) || [], over = n => d => d >= n;
+  const row = (h, t, dice, end) => '<p><b>' + h + ':</b> ' + t + (dice || '') + (end ? ' <span class="nw">' + end + '</span>' : '') + '</p>', title = t => '<h5>' + wgE(t) + '</h5>', rules = t => t ? '. Rules: ' + t : '';
+  const arms = {}; let out = '', sv = null, m;
+  const flush = () => {
+    if (!sv) return; const x = sv, saved = x.ends.filter(e => e === 'saved').length, gone = x.ends.filter(e => /^Removed|destroyed/.test(e)).length, lost = x.ends.reduce((a, e) => a + (+(e.match(/^(\d+) (?:Wound|Hull)/) || [0, 0])[1]), 0); sv = null;
+    out += row('Saves', wgE(x.who) + ', ' + x.hit + '. ' + (x.need ? x.type + ' save, needs ' + x.need + ' or more.' : 'No save possible.'), x.need ? die(x.rolls, over(x.need)) : '', [saved && saved + ' saved', lost && many(lost, x.unit) + ' lost', gone && many(gone, 'model') + ' removed'].filter(Boolean).join(', '));
+  };
+  const keep = f.k === 'charge' || f.k === 'note' && /charge fails|no way through/.test(f.x) ? /^(Closest models|Set-up|Disordered|Charge Roll|No model|Base Contact|The Charge ends|.* are Locked in)/ : f.k === 'score' ? /Victory Points?|Controls it|^Objective|on the board that are not/ : null;
+  ls.forEach(t => {
+    if (keep && !keep.test(t)) return;
+    if ((m = t.match(/^Saves: (wound|Penetrating Hit) \((?:AP (\S+), )?Damage (\d+)\) on (.+?)(?: \d+)? with \d+ of \d+ (Wound|Hull Point)s left: (?:(\w+) Save (\d)\+, rolled (\d), (?:failed\. )?)?(.*)$/))) {
+      const hit = [m[2] && 'AP ' + m[2].replace('-', 'none'), 'Damage ' + m[3]].filter(Boolean).join(', '), key = [m[4], hit, m[6], m[7]].join(); if (sv && sv.key !== key) flush();
+      sv = sv || {key, who: m[4], hit, type: (m[6] || '').replace('Armour', 'Armor'), need: +m[7] || 0, rolls: [], ends: [], unit: m[5].toLowerCase().replace('hull point', 'Hull Point')}; if (m[8]) sv.rolls.push(m[8]); sv.ends.push(m[9].replace(/^no save possible\. /, '')); return;
+    }
+    flush();
+    if (/could declare .* and does not$|^Now the Shooting Attack|^No Reaction from|^Engaged in |Pile-in|^Toward the closest|^Volley Attack:|^Overwatch: |^Return Fire: |^Combat: |^Combat Resolution|^Tests? |^The remaining wounds| shoots at .+$|declares a Charge|^Hits on Other/.test(t) && !/declares Return/.test(t)) return;
+    if ((m = t.match(/^Fire Group: (.+?) \((.+?)\), Firepower (.+?), S (\d+), AP (\S+), Damage (\d+)(?:; (.*))?$/))) out += title(m[1]) + '<p>' + wgE(m[2] + ': ' + m[3].replace(/^(\d+) each$/, (_, n) => many(+n, 'shot') + ' each') + ', Strength ' + m[4] + ', AP ' + m[5].replace('-', 'none') + ', Damage ' + m[6] + rules(m[7])) + '</p>';
+    else if ((m = t.match(/^Declare Weapons: \d+ x (.+? with .+?), Combat Initiative (.+?), (\d+) Attacks? each, S (\d+), AP (\S+), Damage (\d+)(?:; (.*))?$/))) arms[m[1]] = 'Initiative ' + m[2] + ', ' + many(+m[3], 'attack') + ' each, Strength ' + m[4] + ', AP ' + m[5].replace('-', 'none') + ', Damage ' + m[6] + rules(m[7]);
+    else if ((m = t.match(/^Strike Group: (\d+) Engaged (.+), (\d+) attacks$/))) out += title(m[1] + ' x ' + m[2]) + '<p>' + wgE(arms[m[2]] || many(+m[3], 'attack')) + '</p>';
+    else if ((m = t.match(/^For (.+):$/))) out += title('Wounds from ' + m[1]);
+    else if ((m = t.match(/^Initiative Step (\d+)/))) out += '<p class="st">Initiative ' + m[1] + (/class="st"/.test(out) ? ': these strike later' : '') + '</p>';
+    else if ((m = t.match(/^Hit Tests: (WS|BS) (\d+)(?: against WS (\d+))?(, Snap Shots)?, (?:need (\d)\+|(automatic)|can't hit)\. Rolled (.*?) = (\d+) Hits?(?:, (.*))?$/))) {
+      const need = +m[5] || (m[6] ? 0 : 7); out += row('To hit', (m[1] === 'BS' ? 'Ballistic Skill ' + m[2] : 'Weapon Skill ' + m[2] + ' against ' + m[3]) + (m[4] ? ', Snap Shots' : '') + (need === 7 ? ", can't hit." : need ? ', needs ' + need + ' or more.' : ', hits automatically.'), die(nums(m[7]), over(need)), m[8] + ' hit' + (m[9] ? ' (' + wgE(m[9]) + ')' : ''));
+    }
+    else if ((m = t.match(/^Hits: no Hit Tests, a Template each(?: \((.*?)\))? = (\d+)/))) out += row('To hit', 'a template hits everyone under it, no roll' + (m[1] ? ' (' + wgE(m[1]) + ')' : '') + '.', '', m[2] + ' hit');
+    else if ((m = t.match(/^Wound Tests: S (\d+) against T (\d+), (?:need (\d)\+|can't wound)(, \+1 for Hatred)?\. Rolled (.*?) = (\d+ wounds?)(?:, (.*))?$/))) {
+      const need = m[3] ? +m[3] : 7; out += row('To wound', 'Strength ' + m[1] + ' against Toughness ' + m[2] + (need === 7 ? ", can't wound." : ', needs ' + need + ' or more' + (m[4] ? ', +1 for Hatred' : '') + '.'), die(nums(m[5].replace(/ and \d+ automatic/, '')), d => d > 1 && d + (m[4] ? 1 : 0) >= need), m[6] + (/ and (\d+) automatic/.test(m[5]) ? ', ' + m[5].match(/(\d+) automatic/)[1] + ' of them automatic' : '') + (m[7] ? ', ' + wgE(m[7]) : ''));
+    }
+    else if ((m = t.match(/^Armour Penetration Tests: S (\d+) against (\w+) Armour (\d+)(, equal counts as penetrating)?\. Rolled (.*?) = (\d+) Penetrating Hits?, (\d+) Glancing/))) {
+      const need = m[3] - m[1]; out += row('To get through', 'Strength ' + m[1] + ' plus the roll against ' + m[2] + ' Armor ' + m[3] + (m[4] ? ', and equal is enough.' : ': more goes through, equal only glances.'), die(nums(m[5]), d => d >= need + (m[4] ? 0 : 1)), m[6] + ' through' + (+m[7] ? ', ' + m[7] + ' glancing' : ''));
+    }
+    else if ((m = t.match(/^(\w+) Check for (.+?)(?: \((.*?)\))?: (\d+ .*?, so -?\d+ or less)\. Rolled (\d) \+ (\d) = (\d+): (passed|FAILED)$/) || t.match(/^(\w+) Check for (.+?)(?: \((.*)\))?: (\d+ .*?, so -?\d+ or less)\. Rolled (\d) \+ (\d) = (\d+): (passed|FAILED)$/)))
+      out += row(m[1] + ' check', wgE(m[2] + (m[3] ? ' (' + m[3] + ')' : '') + ': ' + m[4] + '.'), die([m[5], m[6]], () => m[8] === 'passed'), '= ' + m[7] + ', ' + m[8].toLowerCase());
+    else if ((m = t.match(/^Charge Roll: rolled (\d) and (\d), the (higher|lower)(.*?) counts(.*?) = (\d+)\. The closest models are (\d+)".*? apart: (success|FAILED)$/)))
+      out += row('Charge roll', 'needs ' + m[7] + ', the ' + m[3] + wgE(m[4]) + ' die counts' + wgE(m[5]) + '.', die([m[1], m[2]], (v => d => d === v)(m[3] === 'higher' ? Math.max(m[1], m[2]) : Math.min(m[1], m[2]))), '= ' + m[6] + ', ' + (m[8] === 'success' ? 'made it' : 'too short'));
+    else if ((m = t.match(/^\d+ of \d+ models in .+? (?:see .+?|can fire at .+?, which is out of sight \(Barrage\))\. (.*)$/))) out += '<p>' + wgE(t.slice(0, t.length - m[1].length)) + wgE(m[1].replace(/ with an enemy (in sight )?within (\d+)"/g, ' within $2"')) + '</p>';
+    else if ((m = t.match(/^(.+?): (Stationary|not Stationary)(, fires Snap Shots)?\. Models of the target in terrain: (.*)$/))) { const c = m[4] === 'none' ? '' : 'Some of the target has cover: ' + many(m[4].split(', ').length, 'model') + '.'; if (m[3] || c) out += '<p>' + wgE((m[3] ? 'It fires Snap Shots, which are harder to hit with. ' : '') + c) + '</p>'; }
+    else out += '<p>' + say(t.replace(/([.:]) \d+ \([\d.]+, [\d.]+\).*$/, '$1').replace(/:$/, '.').replace(/\b1 Victory Points\b/, '1 Victory Point')) + '</p>';
+  });
+  flush(); return out;
 }
 function bfStory(g) {         // the battle in plain words, from the same moments the board shows
   const at = {}, U = g.units, obj = bf.info.board.objectives, n = (x, w) => x + ' ' + w + (x === 1 ? '' : 's'), re = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), side = id => id[0] === 'a' ? 0 : 1;
@@ -1259,7 +1315,8 @@ function bfStory(g) {         // the battle in plain words, from the same moment
     return [r && n(r.length, 'shot') + ', ' + (hit || 'none') + ' hit', sv('a') && sv('a') + ' stopped by armor', sv('b') && sv('b') + ' bounced off', sv('c') && sv('c') + ' stopped by cover', sv('i') && sv('i') + ' stopped by invulnerable saves', sv('d') && sv('d') + ' shrugged off', safe && hit && rest > 0 && (rest === hit ? hit > 1 ? 'but none did damage' : 'but it did no damage' : 'the rest did no damage')].filter(Boolean).join(', ');
   };
   const cap = t => t[0].toUpperCase() + t.slice(1), bold = t => '<b>' + wgE(t) + '</b>', parts = []; let cur = null, group = '', still = [], vp = [0, 0], fighting = false, k = 0;
-  const line = (h, html) => { if (still.length && h !== 'Moving') { const s = still; still = []; line('Moving', wgE((s.length > 1 ? 'Staying put: ' : 'Stays put: ') + s.join(', '))); } if (h !== group) { cur.html += (group ? '</ul>' : '') + '<h4>' + h + '</h4><ul>'; group = h; } cur.html += '<li>' + html + '</li>'; };
+  const L = bfLines(g);
+  const line = (h, html, f) => { const how = f ? bfHow(f, L, f.u && U[f.u] ? U[f.u].short : '') : ''; if (how) html = '<details class="how"><summary>' + html + '</summary><div>' + how + '</div></details>'; if (still.length && h !== 'Moving') { const s = still; still = []; line('Moving', wgE((s.length > 1 ? 'Staying put: ' : 'Stays put: ') + s.join(', '))); } if (h !== group) { cur.html += (group ? '</ul>' : '') + '<h4>' + h + '</h4><ul>'; group = h; } cur.html += '<li>' + html + '</li>'; };
   const shut = () => { if (!cur) return; if (still.length) line('', ''); if (group) cur.html += '</ul>'; cur.html = cur.html.replace(/<h4><\/h4><ul><li><\/li>(<\/ul>)?$/, ''); parts.push(cur); };
   const open = t => { shut(); cur = {t, html: '', vp: null}; group = ''; fighting = false; };
   if (g.starts[0]) set(g.starts[0][1]);
@@ -1285,16 +1342,17 @@ function bfStory(g) {         // the battle in plain words, from the same moment
         const who = !t ? '' : / shoots back$/.test(what) ? ' shoots back at ' : / fires Overwatch$/.test(what) ? ' fires Overwatch at ' : / fires on the way in$/.test(what) ? ' fires while charging ' : / fires at the charge$/.test(what) ? ' fires at the charging ' : ' shoots ';
         out = wgE((who ? name(f.u) + who + name(f.t) : /^A Blast from /.test(what) ? what.slice(0, what.length - v.short.length) + name(id) : what) + (shield ? ', through a Kine Shield' : '')) + ': ' + (d ? wgE(d) + '. ' : '') + bold(/^no losses/.test(z) ? cap(z) : v && z !== r ? name(id) + ' ' + z : r) + '.';
       }
-      line(h, out);
+      if (f.r && t && f.k === 'shoot') { const z = f.r.slice(1).length ? bfUsed(f, L) : ''; if (z) out = out.replace(': ', ', ' + wgE(z) + ': '); }
+      line(h, out, f);
     }
     else if (f.k === 'score') {
       const s = now[0] > vp[0] ? 0 : 1, m = x.match(/^(.*?): \+(\d+)$/); let w = own(f.u, m ? m[1] : x);
       if (u && c[f.u]) w = w.replace(/holds (the centre|a flank)$/, () => 'holds the ' + spot(near(c[f.u])) + ' objective');
-      line(/ holds |^Last Man| has nobody left/.test(x) ? 'End of the turn' : group || 'Shooting', wgE(w) + (m ? ': ' + bold('+' + n(+m[2], 'point') + ' for ' + g.armies[s]) : ''));
+      line(/ holds |^Last Man| has nobody left/.test(x) ? 'End of the turn' : group || 'Shooting', wgE(w) + (m ? ': ' + bold('+' + n(+m[2], 'point') + ' for ' + g.armies[s]) : ''), f);
     }
     else {
       if (f.k === 'charge') fighting = true;
-      line(f.k === 'status' && / (recovers|repairs itself)$/.test(x) ? 'End of the turn' : fighting ? 'Charging and fighting' : f.k === 'move' || f.k === 'fall' ? (group && group !== 'Moving' ? group : 'Moving') : group || 'Moving', wgE(f.k === 'charge' && t ? name(f.u) + ' charges ' + name(f.t) : own(f.u, x)));
+      line(f.k === 'status' && / (recovers|repairs itself)$/.test(x) ? 'End of the turn' : fighting ? 'Charging and fighting' : f.k === 'move' || f.k === 'fall' ? (group && group !== 'Moving' ? group : 'Moving') : group || 'Moving', wgE(f.k === 'charge' && t ? name(f.u) + ' charges ' + name(f.t) : own(f.u, x)), f);
     }
     for (const id in c) if (c[id]) at[id] = c[id];
     vp = now; if (cur.t.startsWith('Turn')) cur.vp = vp.slice();
@@ -1387,7 +1445,7 @@ function bfReplay() {
     '#pz:checked~.stages *{animation-play-state:paused!important}' + parts.map((p, i) => [1, 2, 3, 5].map(n => { const v = '#v' + n + ':checked~#k' + i + 'x' + n + ':checked~'; return v + '.stages #p' + i + '{display:block}' + v + '.stages .g' + n + '{display:none}' + v + '.rpn label[for=k' + i + 'x' + n + ']{background:var(--now)}'; }).join('')).join('');
   bfFile('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Battle replay: ' + wgE(title) + '</title><style>' + css + over + '\n' + built.map(b => b[0]).join('\n') + '<' + '/style></head><body><div class="rp"><h1>' + wgE(title) + '</h1><p class="bfn">Horus Heresy, about ' + g.size.toLocaleString('en-US') + ' points a side</p>' +
     '<div id="rp-css"><input type="checkbox" id="pz">' + [1, 2, 3, 5].map(n => '<input type="radio" name="v" id="v' + n + '"' + (n === 1 ? ' checked' : '') + '>').join('') + parts.map((p, i) => [1, 2, 3, 5].map(n => '<input type="radio" name="k" id="k' + i + 'x' + n + '"' + (i || n > 1 ? '' : ' checked') + '>').join('')).join('') + '<div class="stages">' + built.map(b => b[1]).join('') + [1, 2, 3, 5].map(n => '<div class="gate g' + n + '"><div class="rpsc"></div><div class="bfb" style="aspect-ratio:' + bf.info.board.w + '/' + bf.info.board.h + '"><label for="k0x' + n + '">Play the whole battle at ' + n + 'x</label></div><div class="rpcap"><span>Or tap a turn below.</span></div></div>').join('') + '</div><div class="rpn"><label for="pz" class="b1">Pause</label><label for="pz" class="b2">Play</label>' + '<div class="bfv" style="grid-column:auto">' + [1, 2, 3, 5].map(n => '<label for="v' + n + '">' + n + 'x</label>').join('') + '</div>' + [1, 2, 3, 5].map(n => '<div class="bn n' + n + '">' + parts.map((p, i) => '<label for="k' + i + 'x' + n + '"' + (i ? '' : ' style="grid-column:1/-1"') + '>' + wgE(p[0]) + '</label>').join('') + '</div>').join('') + '</div><p class="bfn" style="margin-top:12px">Tap a turn to watch it from its start. To see one again, tap another first.</p></div>' +
-    '<div id="rp-js" hidden><div class="bfsc" id="bf-sc"></div><div class="bfb" id="bf-board"></div><div class="bfcap" id="bf-cap" aria-live="polite"></div><div id="bf-ctl"></div></div>' + '<div class="rplog"><h2>Battle log</h2><p class="bfn">What happened, one turn at a time.</p>' + bfStory(g) + bfMore(g) + '</div>' + '</div><script>\n' + js + '\n<' + '/script></body></html>\n', 'text/html', 'Battle replay ' + title + '.html');
+    '<div id="rp-js" hidden><div class="bfsc" id="bf-sc"></div><div class="bfb" id="bf-board"></div><div class="bfcap" id="bf-cap" aria-live="polite"></div><div id="bf-ctl"></div></div>' + '<div class="rplog"><h2>Battle log</h2><p class="bfn">What happened, one turn at a time. Open a line with a + to see the dice behind it.</p>' + bfStory(g) + bfMore(g) + '</div>' + '</div><script>\n' + js + '\n<' + '/script></body></html>\n', 'text/html', 'Battle replay ' + title + '.html');
 }
 function bfTake() {
   bfPause(); const k = bfStart(); if (k < 0) return; const s = bf.g.starts[k];

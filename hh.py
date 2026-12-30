@@ -1296,7 +1296,7 @@ def words(x):
 
 def names(rules):
     """The special rules of a weapon in words, for the record."""
-    x = ["%s%s" % (words(k), "" if v is True or v in ((), [], "", 0) else " (%s)" % (", ".join(map(str, v)) if isinstance(v, (list, tuple)) else v)) for k, v in rules.items() if k not in ("pistol",)]
+    x = ["%s%s" % (words(k), "" if v is True or v in ((), [], "", 0) else " (%s)" % (", ".join(map(str, v)) if isinstance(v, (list, tuple)) else ", ".join(("Stunned", "Pinned", "Suppressed")[i] for i in sorted(v)) if isinstance(v, set) else v)) for k, v in rules.items() if k not in ("pistol",)]
     return "; " + ", ".join(x) if x else ""
 
 
