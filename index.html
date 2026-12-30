@@ -1338,9 +1338,9 @@ function bfStory(g) {         // the battle in plain words, from the same moment
         const m = res.match(new RegExp('^(' + re(u.short) + ' .*?), (' + re(t.short) + ' (?:loses|is) .*)$'));
         out = wgE(name(f.u) + ' and ' + name(f.t) + ' fight') + ': ' + (m ? [[f.u, m[1]], [f.t, m[2]]].map(z => bold(name(z[0]) + ' ' + hurt(z[0], z[1], c).replace(/^no losses/, 'loses nobody'))).join('; ') : bold(res)) + '.';
       } else {
-        const id = t ? f.t : f.u, v = U[id], shield = / through a Kine Shield$/.test(res), r = res.replace(/, through a Kine Shield$/, ''), z = v && r.startsWith(v.short) ? hurt(id, r, c) : r, d = f.fx ? dice(f, z === 'no losses') : '';
+        const id = t ? f.t : f.u, v = U[id], shield = (res.match(/, through a (Kine Shield|Stoneform|Force Barrier)$/) || [])[1], r = res.replace(/, through a (Kine Shield|Stoneform|Force Barrier)$/, ''), z = v && r.startsWith(v.short) ? hurt(id, r, c) : r, d = f.fx ? dice(f, z === 'no losses') : '';
         const who = !t ? '' : / shoots back$/.test(what) ? ' shoots back at ' : / fires Overwatch$/.test(what) ? ' fires Overwatch at ' : / fires on the way in$/.test(what) ? ' fires while charging ' : / fires at the charge$/.test(what) ? ' fires at the charging ' : / guns down /.test(what) ? ' guns down ' : ' shoots ';
-        out = wgE((who ? name(f.u) + who + name(f.t) : /^A Blast from /.test(what) ? what.slice(0, what.length - v.short.length) + name(id) : what) + (shield ? ', through a Kine Shield' : '')) + ': ' + (d ? wgE(d) + '. ' : '') + bold(/^no losses/.test(z) ? cap(z) : v && z !== r ? name(id) + ' ' + z : r) + '.';
+        out = wgE((who ? name(f.u) + who + name(f.t) : /^A Blast from /.test(what) ? what.slice(0, what.length - v.short.length) + name(id) : what) + (shield ? ', through a ' + shield : '')) + ': ' + (d ? wgE(d) + '. ' : '') + bold(/^no losses/.test(z) ? cap(z) : v && z !== r ? name(id) + ' ' + z : r) + '.';
       }
       if (f.r && t && f.k === 'shoot') { const z = f.r.slice(1).length ? bfUsed(f, L) : ''; if (z) out = out.replace(': ', ', ' + wgE(z) + ': '); }
       line(h, out, f);
