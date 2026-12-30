@@ -115,7 +115,7 @@
   @keyframes bfsw{0%,100%{transform:rotate(-34deg)}55%{transform:rotate(4deg)}70%{transform:rotate(-6deg)}}@keyframes bfswr{0%,100%{transform:rotate(34deg)}55%{transform:rotate(-4deg)}70%{transform:rotate(6deg)}}
   @keyframes bfsp{0%,48%{opacity:0}56%{opacity:1}100%{opacity:0}}@keyframes bfpu{0%,100%{transform:translateY(1.1px)}50%{transform:translateY(-.5px)}}@keyframes bfzp{0%,42%{opacity:0}48%{opacity:1}58%{opacity:.25}64%{opacity:1}90%,100%{opacity:0}}
   .bfl{position:absolute;transform:translate(-50%,0);background:none;border:0;padding:1px 3px;white-space:nowrap;font:600 11px/1.15 system-ui,sans-serif;color:var(--text);text-shadow:0 0 3px #1b1424,0 0 3px #1b1424,0 0 3px #1b1424;transition:left calc(.35s*var(--q,1)),top calc(.35s*var(--q,1));-webkit-tap-highlight-color:transparent}.bfl.up{transform:translate(-50%,-100%)}.bfl.le{transform:none}.bfl.le.up{transform:translate(0,-100%)}.bfl.ri{transform:translate(-100%,0)}.bfl.ri.up{transform:translate(-100%,-100%)}.bfl i{color:var(--amber);font-style:normal}.bfl.drag{transition:none}.bfl.can{cursor:grab}
-  .bfv{flex:1 0 100%;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.lg{border-bottom:1px solid var(--line)}.lg summary{min-height:46px;display:flex;align-items:center;font-weight:600;cursor:pointer;gap:10px}.lg summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--dim)}.lg[open]>summary::after{content:"\2212"}.lg h4{margin:16px 0 4px;font-size:15px;color:var(--amber)}.lg p{margin:3px 0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}.lg p i{color:var(--dim);font-style:normal;font-size:12px}.lg .l1{padding-left:12px}.lg .l2{padding-left:24px}
+  .bfv{flex:1 0 100%;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.lg{border-bottom:1px solid var(--line)}.lg summary{min-height:46px;display:flex;align-items:center;font-weight:600;cursor:pointer;gap:10px}.lg summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--dim)}.lg[open]>summary::after{content:"\2212"}.lg h4{margin:16px 0 4px;font-size:15px;color:var(--amber)}.lg p{margin:3px 0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}.lg p i{color:var(--dim);font-style:normal;font-size:12px}.lg ul{margin:0;padding-left:18px}.lg li{margin:5px 0;font-size:15px;line-height:1.45;overflow-wrap:anywhere}.lg summary small{color:var(--dim);font-weight:400;font-size:14px;white-space:nowrap}.lg .sc{margin:14px 0 12px;font-weight:600;font-size:15px}.lgx{margin-top:18px}.lgx>summary{color:var(--dim)}.lg .l1{padding-left:12px}.lg .l2{padding-left:24px}
   .bfcap{min-height:86px;padding:9px 2px 4px;font-size:16px;line-height:1.35}.bfcap small{display:block;color:var(--dim);font-size:14px}
   .bfn{margin:8px 0 0;font-size:.85rem;color:var(--dim)}.bfr{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bfr .btn{flex:1 1 auto;min-height:46px;font-size:15px;font-weight:600}.bfr input[type=range]{flex:1 0 100%;accent-color:#9d8bb0;min-height:30px;margin:0}.bfr label{flex:1 0 100%;display:flex;gap:9px;align-items:center;min-height:36px;font-size:15px}.bfr input[type=checkbox]{width:20px;height:20px;accent-color:#9d8bb0}
   .bfp .dmg{font-size:15.5px}.bfp p{margin:4px 0 8px;font-size:15px}.bfi{border-bottom:1px solid var(--line)}.bfi summary{min-height:46px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:16.5px;cursor:pointer;list-style:none}.bfi summary::-webkit-details-marker{display:none}.bfi summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--dim)}.bfi[open]>summary::after,.bfcv[open]>summary::after{content:"\2212"}
@@ -184,7 +184,7 @@ Rules change between editions, so check these against your book.</div></details>
         <div class="bfb" id="bf-board"></div>
         <div class="bfcap" id="bf-cap" aria-live="polite"></div>
         <div id="bf-ctl"></div>
-        <details class="lg" id="bf-log" ontoggle="bfLogOpen()" hidden><summary>Read the full log</summary><div></div></details>
+        <details class="lg" id="bf-log" ontoggle="bfLogOpen()" hidden><summary>Read the battle log</summary><div></div></details>
       </div>
       <div>
         <div class="res"><h2>What can be played</h2></div><div id="bf-cv"></div>
@@ -1212,7 +1212,7 @@ function bfCtl() {
       B('Move any unit anywhere', 'bfFree()') + B('Back to watching', 'bfLeave()') + '</div>';
   } else {
     const k = bfStart(), who = k < 0 ? '' : g.armies[g.starts[k][1].active];
-    h = '<div class="bfr"><input type="range" id="bf-rg" aria-label="Moment in the game" min="0" max="' + Math.max(0, g.frames.length - 1) + '" value="' + bf.i + '" oninput="bfPause();bf.i=+this.value;bfDraw()">' + B('Back', 'bfStep(-1)') + B(bf.timer ? 'Pause' : 'Play', 'bfPlay()', bf.timer ? '' : 'primary') + B('Next', 'bfStep(1)') + bfSpeeds() + (who ? B('Take over ' + wgE(who) + ' from this turn', 'bfTake()', '', ' style="flex:1 0 100%"') : '') + start() + (g.record && g.frames.length ? B('Save a replay', 'bfReplay()') + B('Save the full record', 'bfSave()') : '') + '</div>' + (g.record && g.frames.length ? '<p class="bfn">The replay is one file that plays the battle in any browser, for sharing. The record lists every step, die roll, target number and rulebook page, for checking by you or another AI.</p>' : '');
+    h = '<div class="bfr"><input type="range" id="bf-rg" aria-label="Moment in the game" min="0" max="' + Math.max(0, g.frames.length - 1) + '" value="' + bf.i + '" oninput="bfPause();bf.i=+this.value;bfDraw()">' + B('Back', 'bfStep(-1)') + B(bf.timer ? 'Pause' : 'Play', 'bfPlay()', bf.timer ? '' : 'primary') + B('Next', 'bfStep(1)') + bfSpeeds() + (who ? B('Take over ' + wgE(who) + ' from this turn', 'bfTake()', '', ' style="flex:1 0 100%"') : '') + start() + (g.record && g.frames.length ? B('Save a replay', 'bfReplay()') : '') + '</div>' + (g.record && g.frames.length ? '<p class="bfn">The replay is one file that plays the battle in any browser, for sharing. It has the battle log in it.</p>' : '');
     bfLogOpen();
   }
   const r = $('bf-rg'); if (r && at === 'bf-rg' && !bf.ed && g) { r.max = g.frames.length - 1; r.value = bf.i; return; }      // don't swap the slider under a finger
@@ -1230,8 +1230,77 @@ function bfPlay() {
   next(); bfDraw();
 }
 function bfLogOpen() {         // written only when it is open and the game has changed
-  const e = $('bf-log'), g = bf.g; e.hidden = !(g && g.record && g.frames.length); if (e.hidden || !e.open || bf.logOf === g.record && bf.logN === g.record.length) return;
-  bf.logOf = g.record; bf.logN = g.record.length; e.lastElementChild.innerHTML = bfLog(g);
+  const e = $('bf-log'), g = bf.g; e.hidden = !(g && g.frames.length); if (e.hidden || !e.open || bf.logOf === g.frames && bf.logN === g.frames.length) return;
+  bf.logOf = g.frames; bf.logN = g.frames.length; e.lastElementChild.innerHTML = bfStory(g) + bfMore(g, true);
+}
+function bfMore(g, save) {         // the record for checking, out of the way
+  return g.record ? '<details class="lg lgx"><summary>Advanced: every roll and position</summary><p>For checking the game against the rulebook. In <i>1sa-002</i>, 1 is the Battle Turn, sa the army whose turn it is and 002 the line. In 1 (5.8, 4.0), model 1 stands 5.8 inches from the left edge of the board and 4.0 inches from the top.</p>' +
+    (save ? '<div class="bfr"><button class="btn" onclick="bfSave()">Save the detailed record</button></div>' : '') + bfLog(g) + '</details>' : '';
+}
+function bfStory(g) {         // the battle in plain words, from the same moments the board shows
+  const at = {}, U = g.units, obj = bf.info.board.objectives, n = (x, w) => x + ' ' + w + (x === 1 ? '' : 's'), re = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), side = id => id[0] === 'a' ? 0 : 1;
+  const spot = o => o[2] === 3 ? 'center' : o[1] < bf.info.board.h / 2 ? 'top' : 'bottom', far = (p, o) => Math.hypot(p[0] - o[0], p[1] - o[1]), near = p => obj.slice().sort((a, b) => far(p, a) - far(p, b))[0];
+  const both = {}; for (const id in U) (both[U[id].short] = both[U[id].short] || new Set()).add(side(id));
+  const name = id => U[id].short + (both[U[id].short].size > 1 ? ' (' + g.armies[side(id)] + ')' : ''), own = (id, x) => id && U[id] && x.startsWith(U[id].short) ? name(id) + x.slice(U[id].short.length) : x;         // the same name on both sides
+  const size = id => { const k = at[id] ? at[id][2] : U[id].models; return U[id].models > 1 ? ' (' + n(k, 'model') + ')' : ''; };
+  const set = st => st.units.forEach(u => { at[u.id] = [u.x, u.y, u.n.reduce((a, b) => a + b, 0)]; });
+  const way = (id, a, b) => {         // where a move goes: an objective when it brings the unit clearly closer, else forward or back
+    const d = Math.hypot(b[0] - a[0], b[1] - a[1]), o = near(b); if (d < .5) return '';
+    if (far(b, o) <= 3) return far(a, o) <= 3 ? ', still at the ' + spot(o) + ' objective' : ' to the ' + spot(o) + ' objective';
+    const best = obj.map(o => [far(a, o) - far(b, o), o]).sort((x, y) => y[0] - x[0])[0]; if (best[0] > d * .6) return ' toward the ' + spot(best[1]) + ' objective';
+    const f = (b[0] - a[0]) * (side(id) ? -1 : 1); return f > d * .5 ? ' forward' : f < -d * .5 ? ' back' : ' sideways';
+  };
+  const hurt = (id, t, c) => {         // "X loses 3" -> how many, and what is left
+    const m = t.match(/ loses (\d+)$/), left = c[id] && c[id][2];
+    return / loses nobody$/.test(t) ? 'no losses' + (U[id].models > 1 && c[id] && c[id][7] ? ', one model is wounded' : '') : m ? 'loses ' + n(+m[1], 'model') + (left ? ', ' + left + ' left' : '') : t.slice(U[id].short.length + 1);
+  };
+  const dice = (f, safe) => {
+    const r = f.fx.map(x => x[2] || '').join(''), hit = r.split('1').length - 1, sv = h => (f.sv || []).filter(s => s[1] === h).length, rest = hit - (f.sv || []).length;
+    return [r && n(r.length, 'shot') + ', ' + (hit || 'none') + ' hit', sv('a') && sv('a') + ' stopped by armor', sv('b') && sv('b') + ' bounced off', sv('c') && sv('c') + ' stopped by cover', sv('i') && sv('i') + ' stopped by invulnerable saves', sv('d') && sv('d') + ' shrugged off', safe && hit && rest > 0 && (rest === hit ? hit > 1 ? 'but none did damage' : 'but it did no damage' : 'the rest did no damage')].filter(Boolean).join(', ');
+  };
+  const cap = t => t[0].toUpperCase() + t.slice(1), bold = t => '<b>' + wgE(t) + '</b>', parts = []; let cur = null, group = '', still = [], vp = [0, 0], fighting = false, k = 0;
+  const line = (h, html) => { if (still.length && h !== 'Moving') { const s = still; still = []; line('Moving', wgE((s.length > 1 ? 'Staying put: ' : 'Stays put: ') + s.join(', '))); } if (h !== group) { cur.html += (group ? '</ul>' : '') + '<h4>' + h + '</h4><ul>'; group = h; } cur.html += '<li>' + html + '</li>'; };
+  const shut = () => { if (!cur) return; if (still.length) line('', ''); if (group) cur.html += '</ul>'; cur.html = cur.html.replace(/<h4><\/h4><ul><li><\/li>(<\/ul>)?$/, ''); parts.push(cur); };
+  const open = t => { shut(); cur = {t, html: '', vp: null}; group = ''; fighting = false; };
+  if (g.starts[0]) set(g.starts[0][1]);
+  open('Before the battle');
+  [0, 1].forEach(s => line('The armies', bold(g.armies[s]) + ': ' + wgE(Object.keys(U).filter(id => side(id) === s).map(id => U[id].short + size(id)).join(', '))));
+  g.frames.forEach((f, i) => {
+    while (g.starts[k] && g.starts[k][0] <= i) set(g.starts[k++][1]);
+    const c = f.c || {}, x = f.x, u = f.u && U[f.u], t = f.t != null && U[f.t], now = f.vp || vp;
+    if (f.k === 'turn') { if (/^Turn \d/.test(x)) open(x); else line('The armies', wgE(x)); }
+    else if (f.k === 'end') { open('Result'); line('Final score', bold(x)); [0, 1].forEach(s => { const l = Object.keys(U).filter(id => side(id) === s && at[id] && at[id][2] > 0); line('Still on the board', bold(g.armies[s]) + ': ' + wgE(l.map(id => U[id].short + size(id)).join(', ') || 'nobody')); }); }
+    else if (f.k === 'move' && u && !fighting) {
+      if (/ stays put$/.test(x)) still.push(u.short);
+      else line('Moving', wgE(u.short + size(f.u) + x.slice(u.short.length).replace(/ 1 inches$/, ' 1 inch') + (at[f.u] && c[f.u] ? way(f.u, at[f.u], c[f.u]) : '')));
+    }
+    else if (f.k === 'shoot' || f.k === 'fight' && / fight: /.test(x)) {
+      if (f.k === 'fight') fighting = true;
+      const p = x.indexOf(': '), what = x.slice(0, p), res = x.slice(p + 2), h = fighting ? 'Charging and fighting' : 'Shooting'; let out;
+      if (f.k === 'fight') {
+        const m = res.match(new RegExp('^(' + re(u.short) + ' .*?), (' + re(t.short) + ' (?:loses|is) .*)$'));
+        out = wgE(name(f.u) + ' and ' + name(f.t) + ' fight') + ': ' + (m ? [[f.u, m[1]], [f.t, m[2]]].map(z => bold(name(z[0]) + ' ' + hurt(z[0], z[1], c).replace(/^no losses/, 'loses nobody'))).join('; ') : bold(res)) + '.';
+      } else {
+        const id = t ? f.t : f.u, v = U[id], shield = / through a Kine Shield$/.test(res), r = res.replace(/, through a Kine Shield$/, ''), z = v && r.startsWith(v.short) ? hurt(id, r, c) : r, d = f.fx ? dice(f, z === 'no losses') : '';
+        const who = !t ? '' : / shoots back$/.test(what) ? ' shoots back at ' : / fires Overwatch$/.test(what) ? ' fires Overwatch at ' : / fires on the way in$/.test(what) ? ' fires while charging ' : / fires at the charge$/.test(what) ? ' fires at the charging ' : ' shoots ';
+        out = wgE((who ? name(f.u) + who + name(f.t) : /^A Blast from /.test(what) ? what.slice(0, what.length - v.short.length) + name(id) : what) + (shield ? ', through a Kine Shield' : '')) + ': ' + (d ? wgE(d) + '. ' : '') + bold(/^no losses/.test(z) ? cap(z) : v && z !== r ? name(id) + ' ' + z : r) + '.';
+      }
+      line(h, out);
+    }
+    else if (f.k === 'score') {
+      const s = now[0] > vp[0] ? 0 : 1, m = x.match(/^(.*?): \+(\d+)$/); let w = own(f.u, m ? m[1] : x);
+      if (u && c[f.u]) w = w.replace(/holds (the centre|a flank)$/, () => 'holds the ' + spot(near(c[f.u])) + ' objective');
+      line(/ holds |^Last Man| has nobody left/.test(x) ? 'End of the turn' : group || 'Shooting', wgE(w) + (m ? ': ' + bold('+' + n(+m[2], 'point') + ' for ' + g.armies[s]) : ''));
+    }
+    else {
+      if (f.k === 'charge') fighting = true;
+      line(f.k === 'status' && / (recovers|repairs itself)$/.test(x) ? 'End of the turn' : fighting ? 'Charging and fighting' : f.k === 'move' || f.k === 'fall' ? (group && group !== 'Moving' ? group : 'Moving') : group || 'Moving', wgE(f.k === 'charge' && t ? name(f.u) + ' charges ' + name(f.t) : own(f.u, x)));
+    }
+    for (const id in c) if (c[id]) at[id] = c[id];
+    vp = now; if (cur.t.startsWith('Turn')) cur.vp = vp.slice();
+  });
+  shut();
+  return parts.map((p, i) => '<details class="lg"' + (i === 1 ? ' open' : '') + '><summary>' + wgE(p.t) + (p.vp ? '<small>' + p.vp[0] + ' to ' + p.vp[1] + '</small>' : '') + '</summary>' + (p.html || '<p>Nothing happened.</p>') + (p.vp ? '<p class="sc">Score: ' + wgE(g.armies[0] + ' ' + p.vp[0] + ', ' + g.armies[1] + ' ' + p.vp[1]) + '</p>' : '') + '</details>').join('');
 }
 function bfLog(g) {         // the record as pages to open: one for each player turn
   return g.record.map(x => {
@@ -1318,7 +1387,7 @@ function bfReplay() {
     '#pz:checked~.stages *{animation-play-state:paused!important}' + parts.map((p, i) => [1, 2, 3, 5].map(n => { const v = '#v' + n + ':checked~#k' + i + 'x' + n + ':checked~'; return v + '.stages #p' + i + '{display:block}' + v + '.stages .g' + n + '{display:none}' + v + '.rpn label[for=k' + i + 'x' + n + ']{background:var(--now)}'; }).join('')).join('');
   bfFile('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Battle replay: ' + wgE(title) + '</title><style>' + css + over + '\n' + built.map(b => b[0]).join('\n') + '<' + '/style></head><body><div class="rp"><h1>' + wgE(title) + '</h1><p class="bfn">Horus Heresy, about ' + g.size.toLocaleString('en-US') + ' points a side</p>' +
     '<div id="rp-css"><input type="checkbox" id="pz">' + [1, 2, 3, 5].map(n => '<input type="radio" name="v" id="v' + n + '"' + (n === 1 ? ' checked' : '') + '>').join('') + parts.map((p, i) => [1, 2, 3, 5].map(n => '<input type="radio" name="k" id="k' + i + 'x' + n + '"' + (i || n > 1 ? '' : ' checked') + '>').join('')).join('') + '<div class="stages">' + built.map(b => b[1]).join('') + [1, 2, 3, 5].map(n => '<div class="gate g' + n + '"><div class="rpsc"></div><div class="bfb" style="aspect-ratio:' + bf.info.board.w + '/' + bf.info.board.h + '"><label for="k0x' + n + '">Play the whole battle at ' + n + 'x</label></div><div class="rpcap"><span>Or tap a turn below.</span></div></div>').join('') + '</div><div class="rpn"><label for="pz" class="b1">Pause</label><label for="pz" class="b2">Play</label>' + '<div class="bfv" style="grid-column:auto">' + [1, 2, 3, 5].map(n => '<label for="v' + n + '">' + n + 'x</label>').join('') + '</div>' + [1, 2, 3, 5].map(n => '<div class="bn n' + n + '">' + parts.map((p, i) => '<label for="k' + i + 'x' + n + '"' + (i ? '' : ' style="grid-column:1/-1"') + '>' + wgE(p[0]) + '</label>').join('') + '</div>').join('') + '</div><p class="bfn" style="margin-top:12px">Tap a turn to watch it from its start. To see one again, tap another first.</p></div>' +
-    '<div id="rp-js" hidden><div class="bfsc" id="bf-sc"></div><div class="bfb" id="bf-board"></div><div class="bfcap" id="bf-cap" aria-live="polite"></div><div id="bf-ctl"></div></div>' + (g.record ? '<div class="rplog"><h2>Full log</h2><p class="bfn">Every step, roll and target number, one turn at a time.</p>' + bfLog(g) + '</div>' : '') + '</div><script>\n' + js + '\n<' + '/script></body></html>\n', 'text/html', 'Battle replay ' + title + '.html');
+    '<div id="rp-js" hidden><div class="bfsc" id="bf-sc"></div><div class="bfb" id="bf-board"></div><div class="bfcap" id="bf-cap" aria-live="polite"></div><div id="bf-ctl"></div></div>' + '<div class="rplog"><h2>Battle log</h2><p class="bfn">What happened, one turn at a time.</p>' + bfStory(g) + bfMore(g) + '</div>' + '</div><script>\n' + js + '\n<' + '/script></body></html>\n', 'text/html', 'Battle replay ' + title + '.html');
 }
 function bfTake() {
   bfPause(); const k = bfStart(); if (k < 0) return; const s = bf.g.starts[k];
