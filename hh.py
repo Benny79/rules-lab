@@ -405,7 +405,7 @@ def unit_rules(u):
     names = [t["name"] for t in u["types"]]
     out, cur = {n: [] for n in names}, None
     for r in u["rules"]:
-        r = tidy(r)
+        r = re.sub(r"^([A-Za-z ]+?) (\d\+?\))", r"\1 (\2", tidy(r))         # a bracket the scan lost: "Shrouded 6+)"
         nxt = None
         for n in sorted(names, key=len, reverse=True):
             if len(names) > 1 and re.search(r"(?:^|\s)%ss?$" % re.escape(n), r, re.I):
