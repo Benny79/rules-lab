@@ -1057,8 +1057,9 @@ function bfDraw() {
   Object.keys(p).forEach(id => {
     const q = p[id], u = g.units[id], top = id[0] === 'b', sel = bf.ed && bf.ed.sel === id, own = bf.ed && bfOwn(id), mv = bf.ed && bf.ed.moves.some(m => m.id === id);
     let G = mo.querySelector('g[data-id="' + id + '"]'), L = el.querySelector('.bfl[data-id="' + id + '"]');
+    if (G && +G.dataset.n !== u.bases.length) { G.remove(); if (L) L.remove(); G = null; }         // a character has joined it
     if (!G) {
-      G = document.createElementNS('http://www.w3.org/2000/svg', 'g'); G.dataset.id = id; mo.appendChild(G);
+      G = document.createElementNS('http://www.w3.org/2000/svg', 'g'); G.dataset.id = id; G.dataset.n = u.bases.length; mo.appendChild(G);
       G.innerHTML = u.bases.map((b, i) => '<circle class="b" r="' + (b - .07) + '" fill="' + (top ? 'var(--b)' : 'var(--a)') + '"/>' + (u.hero[i] ? '<circle class="h" r="' + b * .55 + '"/>' : '') + (u.boss[i] && !u.hero[i] ? '<circle class="d" r="' + b * .26 + '"/>' : '')).map((h, i) => h.replace(/<circle /g, '<circle data-i="' + i + '" ')).join('') + (u.veh ? '<g class="nz"><path d="' + bfNose(u.bases[0]) + '"/></g>' : '');
       L = document.createElement('button'); L.dataset.id = id; el.appendChild(L); L.onkeydown = bfKey; L.onclick = ev => { if (!ev.detail) bfTap(id); };      // a click by keyboard; fingers and mice go through bfDown
     }
@@ -1184,6 +1185,10 @@ function bfTally(f) {
   if (!f || !f.fx) return ''; const n = (x, one, more) => x + ' ' + (x === 1 ? one : more), sv = h => (f.sv || []).filter(s => s[1] === h).length, rolls = f.k === 'shoot' ? f.fx.map(x => x[2] || '').join('') : '', miss = f.ms ? f.ms[0] + f.ms[1] : rolls.split('0').length - 1;
   return [rolls && n(rolls.length, 'shot', 'shots'), miss && n(miss, 'miss', 'misses'), sv('a') && n(sv('a'), 'armor save', 'armor saves'), sv('b') && n(sv('b'), 'hit bounced off', 'hits bounced off'), sv('c') && n(sv('c'), 'cover save', 'cover saves'), sv('i') && n(sv('i'), 'invulnerable save', 'invulnerable saves'), sv('d') && n(sv('d'), 'wound shrugged off', 'wounds shrugged off')].filter(Boolean).join(', ');
 }
+function bfAway() {         // who is not on the board right now, and where instead
+  const g = bf.g; let o = []; for (let k = Math.min(bf.i, g.frames.length - 1); k >= 0; k--) if (g.frames[k].o) { o = g.frames[k].o; break; }
+  return o.length ? 'Off the board: ' + o.map(x => g.units[x[0]].short + ' ' + x[1]).join(', ') + '.' : '';
+}
 function bfCap() {
   const e = $('bf-cap'), g = bf.g; let t = '', s = '';
   if (!g) t = bf.wait ? 'Playing a whole game...' : 'Watch the two armies play each other, or command the blue one yourself.';
@@ -1197,7 +1202,7 @@ function bfCap() {
       t = u.short + (u.with.length ? ' with ' + u.with.join(' and ') : '') + ': ' + (!m ? l.walk + ' inches' + (l.rush ? ', or ' + l.rush + ' if it rushes' : '') : m.rush ? 'rushes, so no shooting and no charge' : bf.ed.from[bf.ed.sel] ? 'moves' : 'stays put');
       s = !m ? (l.ai ? 'The green cross is where the computer would go.' : '') : (l.moved ? (l.moved === 1 ? '1 model' : l.moved + ' models') + ' rearranged to fit. ' : '') + (m.t ? 'It goes for ' + g.units[m.t].short + '.' : Object.keys(l.aims || {}).length ? 'Tap an enemy with a red ring to pick its target.' : 'It has no target from there.');
     }
-  } else { const f = g.frames[bf.i]; t = f ? f.x : ''; s = bfTally(f); }
+  } else { const f = g.frames[bf.i]; t = f ? f.x : ''; s = bfTally(f); s = (s ? s + '. ' : '') + bfAway(); }
   e.innerHTML = wgE(t) + (s ? '<small>' + wgE(s) + '</small>' : '') + (bf.msg ? '<small style="color:var(--green)">' + wgE(bf.msg) + '</small>' : '');
 }
 function bfCtl() {
@@ -1431,7 +1436,7 @@ function bfReplay() {
   const g = bf.g, title = g.armies.join(' vs '), units = {}, last = g.frames.length - 1;
   for (const id in g.units) { const u = g.units[id]; units[id] = {short: u.short, legion: u.legion, models: u.models, with: u.with, bases: u.bases, boss: u.boss, hero: u.hero, veh: u.veh, hp: u.hp}; }
   const data = {info: {board: bf.info.board}, i: 0, ed: null, mine: null, timer: null, g: {size: g.size, armies: g.armies, frames: g.frames, starts: [[0, {units: g.starts[0][1].units.map(u => ({id: u.id, m: u.m, st: u.st, lock: u.lock, hit: u.hit, hurt: u.hurt}))}]], units, over: true}};
-  const fn = [bfPos, bfGround, bfDraw, bfNames, bfCap, bfArm, bfFx, bfFxDraw, bfTally, bfPause, bfStep, bfPlay, bfSpeed].map(String).join('\n'), val = {bfMid, bfLive, bfLong, bfSpeeds, bfHurt, bfNose, bfDeg, wgE, esc};
+  const fn = [bfPos, bfGround, bfDraw, bfNames, bfAway, bfCap, bfArm, bfFx, bfFxDraw, bfTally, bfPause, bfStep, bfPlay, bfSpeed].map(String).join('\n'), val = {bfMid, bfLive, bfLong, bfSpeeds, bfHurt, bfNose, bfDeg, wgE, esc};
   const js = 'const bf = ' + JSON.stringify(data).replace(/</g, '\\u003c') + ';\nconst $ = id => document.getElementById(id), BF_ST = ' + JSON.stringify(BF_ST) + ', BF_LEN = ' + BF_LEN + ', BF_SH = ' + JSON.stringify(BF_SH) + ', BF_SW = ' + JSON.stringify(BF_SW) + ', BF_ZAP = ' + JSON.stringify(BF_ZAP) + ';\n' +
     Object.keys(val).map(k => { const t = String(val[k]); return /^function/.test(t) ? t : 'const ' + k + ' = ' + t + ';'; }).join('\n') + '\nconst bfDown = null, bfKey = null, bfTap = () => {}, bfHit = () => null, bfOwn = () => false;\n' + fn + '\n' + String(rpCtl).replace('rpCtl', 'bfCtl') +
     '\ndocument.body.classList.add("js"); $("rp-js").hidden = false; $("rp-css").remove(); bfDraw();';

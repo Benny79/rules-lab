@@ -1010,6 +1010,9 @@ def choose(g, gi, foe, ctx, melee, side):
         a = [best(x[f] if light is None else [p for p in x[f] if light(p)], g, gi, foe, cx, melee, side, x) + (x["pistol"],) for x in w["alts"] if x[f]] if n else []
         if a:
             v, ps, pis = max(a, key=lambda y: y[0])
+            if ps and ctx.get("air") and not melee:         # a flyer on a Drop Mission: Snap Shots, except with Skyfire
+                for q, _ in ps:
+                    q["snap"] = ctx["snap"] or "skyfire" not in q["rules"]
             if ps and ctx.get("split"):         # fire at several targets: only Defensive Weapons don't make Snap Shots
                 for q, _ in ps:
                     q["snap"] = ctx["snap"] or not (side_arm or q["p"]["S"] <= 6)
@@ -1155,6 +1158,11 @@ def resolve(S, AP, D, r, plain, crits, rends, foe, ctx, melee, tally, note=True)
         for dmg in pens:
             if foe.alive() <= 0:
                 break
+            if ctx.get("voids") and ctx["voids"].voids:
+                ctx["voids"].voids -= 1
+                if log:
+                    log("Void Shield: the Penetrating Hit is stopped, %d left" % ctx["voids"].voids, "Liber Astartes 311")
+                continue
             said = "Penetrating Hit (Damage %d) on %s with %d of %d Hull Points left: " % (dmg, foe.name(foe.front()) if hasattr(foe, "name") else f0["name"], f0["W"] - foe.hurt, f0["W"]) if log else ""
             if need <= 6:
                 x = guard_die()
