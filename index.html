@@ -208,7 +208,7 @@ Rules change between editions, so check these against your book.</div></details>
     <div class="ftbtns" id="rf-btns"></div>
     <dialog class="dlg" id="rf-o" onclick="if(event.target===this)this.close()"><div class="dh"><h3>Online copy</h3><button class="btn" onclick="this.closest('dialog').close()">Close</button></div><div class="db" id="rf-ob"></div></dialog>
   </div>
-  <dialog class="dlg" id="rf-d" onclick="if(event.target===this)rfClose()" oncancel="event.preventDefault();rfClose()"><div class="dh"><h3 id="rf-t"></h3><button class="btn" id="rf-back" onclick="rfBack()" hidden style="margin-left:auto">Back</button><button class="btn" onclick="rfClose()">Close</button></div><div class="db" id="rf-b"></div></dialog>
+  <dialog class="dlg" id="rf-d" onpointerdown="this.beside=event.target===this" onclick="if(event.target===this&&this.beside&&!rf.edit)rfClose()" oncancel="event.preventDefault();rfClose()"><div class="dh"><h3 id="rf-t"></h3><button class="btn" id="rf-back" onclick="rfBack()" hidden style="margin-left:auto">Back</button><button class="btn" onclick="rfClose()">Close</button></div><div class="db" id="rf-b"></div></dialog>
   <div id="wg-books" hidden>
     <div class="card" style="margin-top:14px">
       <b id="wg-addt">Add a rulebook</b>
@@ -302,9 +302,10 @@ function wgView(v) {
   history.replaceState(null, '', '#' + v);
   wgLoad();
 }
-async function wgLoad() {
+async function wgLoad(quiet) {
   clearTimeout(wg.timer);
-  try { wg.state = await (await api('/api/state')).json(); } catch (e) { wg.timer = setTimeout(wgLoad, 8000); return; }
+  if (quiet && document.querySelector('dialog[open]')) { wg.timer = setTimeout(wgLoad, 4000, true); return; }      // nothing changes behind an open window
+  try { wg.state = await (await api('/api/state')).json(); } catch (e) { wg.timer = setTimeout(wgLoad, 8000, true); return; }
   wgGames();
   if (!wg.drawn) { wg.drawn = true; wgMode(); wgUnits(); }
   wgPickers(); wgList();
@@ -312,7 +313,7 @@ async function wgLoad() {
   tbDraw(); if (wg.view === 'ref') rfLoad(); if (wg.view === 'bf') bfLoad(); else bfPause();
   if (wg.open) await wgBook();
   const live = wg.state.books.some(b => WG_BUSY[b.status] || (b.sheets && b.sheets.state === 'working')) || (wg.sys === 'hh' && hhLeft().length) || (wg.full && wg.full.qa.some(q => q.status === 'queued' || q.status === 'working'));
-  wg.timer = setTimeout(wgLoad, live ? 4000 : 20000);
+  wg.timer = setTimeout(wgLoad, live ? 4000 : 20000, true);
 }
 async function wgPost(path, obj) {
   const r = await api('/api/' + path, {method: 'POST', body: JSON.stringify(obj || {})});
@@ -1022,7 +1023,9 @@ async function bfLoad() {
     bfDraw();
   }
   else bfArmies($('bf-a').value, $('bf-b').value);
-  bfSide(); bfPoll();
+  const now = JSON.stringify([gid, d.cover, d.issues, d.own, d.lessons, d.later]);      // the lists are drawn again only when something in them changed, so what is open stays open
+  if (now !== bf.shown) { bf.shown = now; bfSide(); } else bfPractice();
+  bfPoll();
 }
 function bfArmies(a, b) {     // the ready-made armies, and your own that were made for these points
   const xs = Object.keys(bf.info.armies[bf.info.sizes[0]]), mine = bf.info.own.filter(x => x.limit === +$('bf-size').value).map(x => x.name), o = l => l.map(x => '<option>' + wgE(x) + '</option>').join('');
@@ -1571,7 +1574,7 @@ function bfPractice() {
   h += '<div class="bfr">' + (on ? '<button class="btn" onclick="bfAct(this,\'stop\')">Stop and keep what it learned</button>' : '<select id="bf-min" aria-label="How long" style="flex:1 1 150px;width:auto"><option value="10">10 minutes</option><option value="60">1 hour</option><option value="480">8 hours, overnight</option></select><button class="btn primary" onclick="bfAct(this,\'train\',{minutes:+$(\'bf-min\').value,size:+$(\'bf-size\').value,board:$(\'bf-bd\').value})">Start practicing</button>' + (r.at ? '<button class="btn" onclick="confirm(\'Forget everything it practiced? Your lessons stay.\')&&bfAct(this,\'reset\')">Start over</button>' : '')) + '</div></div>';
   const v = $('bf-min') && $('bf-min').value; $('bf-pr').innerHTML = h; if (v && $('bf-min')) $('bf-min').value = v;
 }
-async function bfAct(b, act, d) { b.disabled = true; await bfPost(act, d || {}); await bfLoad(); }
+async function bfAct(b, act, d) { b.disabled = true; bf.shown = ''; await bfPost(act, d || {}); await bfLoad(); }
 function bfPoll() {
   clearTimeout(bf.poll); if (wg.view !== 'bf' || !['running', 'starting'].includes(bf.info.status.state)) return;
   bf.poll = setTimeout(async () => {
@@ -1586,8 +1589,8 @@ function bfIssues() {
   const part = (k, t, xs) => xs.length ? '<details class="bfi"' + (bf.open[k] ? ' open' : '') + ' ontoggle="bf.open.' + k + '=this.open"><summary>' + t + ' <span class="pill">' + xs.length + '</span></summary>' + xs.map(row).join('') + '</details>' : '';
   $('bf-is').innerHTML = (open.length ? '' : '<p>Nothing needs you right now.</p>') + BF_KIND.map(k => part(k[0], k[1], open.filter(x => x.kind === k[0]))).join('') + part('done', 'Settled', all.filter(x => !x.open));
 }
-async function bfSay(b, id, value) { b.disabled = true; await bfPost('answer', {id, value}); bfLoad(); }
-async function bfFollow(b, id) { b.disabled = true; if (await bfPost('follow')) await bfPost('answer', {id, value: 'ok'}); bfLoad(); }
+async function bfSay(b, id, value) { b.disabled = true; bf.shown = ''; await bfPost('answer', {id, value}); bfLoad(); }
+async function bfFollow(b, id) { b.disabled = true; bf.shown = ''; if (await bfPost('follow')) await bfPost('answer', {id, value: 'ok'}); bfLoad(); }
 async function bfPeek(b, kind) {
   const was = b.textContent; b.disabled = true; b.textContent = 'Opening...'; await rfLoad().catch(() => {}); b.disabled = false; b.textContent = was;
   const x = rfFind(b.dataset.i, kind) || rfFind(b.dataset.i, 'weapon'); if (x) { rfOpen(x); $('rf-d').addEventListener('close', () => bfLoad(), {once: true}); } else b.textContent = 'Not found. Reload the page';

@@ -609,6 +609,7 @@ def simulated(rid, kinds):
 def mended(x):
     """What scans do to a capital I: "lncandor", "lnfantry". Ids stay as they are."""
     if isinstance(x, str):
+        x = re.sub(r"^Lord'?s ?bane\b.{0,40}$", "Lordsbane", x, flags=re.I)          # with the start of its own story behind it
         return re.sub(r"(?<![A-Za-z])l(?=[nm][a-z]{2})", "I", x)
     if isinstance(x, list):
         return [mended(y) for y in x]
